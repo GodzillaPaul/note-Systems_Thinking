@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>思考系統視覺化｜推論階梯 × System 1 / 2</title>
+<style>
+:root{
+  --bg:#f6f1e8;
+  --paper:#fffdf8;
+  --ink:#172033;
+  --muted:#667085;
+  --line:#eadfce;
+  --fact:#2563eb;
+  --fact-soft:#dbeafe;
+  --story:#f59e0b;
+  --story-soft:#fff4c7;
+  --action:#e11d48;
+  --action-soft:#ffe4e6;
+  --s1:#fb923c;
+  --s1-soft:#ffedd5;
+  --s2:#4f46e5;
+  --s2-soft:#e0e7ff;
+  --good:#059669;
+  --shadow:0 28px 70px rgba(35,29,18,.15);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  background:
+    radial-gradient(circle at 10% 0%,rgba(37,99,235,.18),transparent 32%),
+    radial-gradient(circle at 88% 8%,rgba(245,158,11,.22),transparent 35%),
+    linear-gradient(135deg,#fbf7ef,#efe0cb 58%,#f7efe3);
+  padding:22px;
+  overflow-y:auto;
+}
+.app{width:min(1500px,100%);margin:0 auto 40px}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  padding:8px 0 18px;
+  backdrop-filter:blur(14px);
+}
+.tab{
+  border:1px solid rgba(234,223,206,.95);
+  background:rgba(255,253,248,.86);
+  color:#394150;
+  font-weight:1000;
+  letter-spacing:-.02em;
+  border-radius:999px;
+  padding:12px 18px;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(35,29,18,.06);
+  transition:.22s ease;
+}
+.tab:hover{transform:translateY(-1px);background:#fff}
+.tab.active{background:#172033;color:#fff;border-color:#172033}
+.screen{
+  display:none;
+  background:rgba(255,253,248,.95);
+  border:1px solid rgba(120,95,55,.16);
+  border-radius:34px;
+  box-shadow:var(--shadow);
+  min-height:calc(100vh - 92px);
+  padding:34px;
+  position:relative;
+  overflow:hidden;
+}
+.screen.active{display:block;animation:fadeUp .45s ease both}
+.screen:before{
+  content:"";position:absolute;right:-160px;bottom:-190px;width:460px;height:460px;border-radius:50%;
+  background:rgba(225,29,72,.055);pointer-events:none;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.hero{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:stretch;
+}
+.kicker{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-weight:1000;color:#4b5563}
+.lights{width:12px;height:12px;border-radius:50%;background:var(--fact);box-shadow:22px 0 var(--story),44px 0 var(--action);margin-right:44px}
+h1{font-size:74px;line-height:.9;letter-spacing:-.08em;margin:18px 0 12px;font-weight:1000}
+.lead{font-size:30px;line-height:1.15;margin:0;color:#2e394d;font-weight:950;letter-spacing:-.055em;max-width:880px}
+.lead strong{color:var(--action)}
+.one-line{
+  background:#172033;color:#fff;border-radius:30px;padding:24px;
+  display:flex;flex-direction:column;justify-content:space-between;min-height:210px;
+}
+.one-line small{color:#fbbf24;font-weight:1000;letter-spacing:.14em}
+.one-line .formula{font-size:44px;line-height:1.05;font-weight:1000;letter-spacing:-.07em;margin-top:14px}
+.visual-map{position:relative;z-index:1;margin-top:28px;display:grid;grid-template-columns:1fr 110px 1fr 110px 1fr;gap:8px;align-items:center}
+.tile{
+  min-height:350px;border-radius:34px;padding:26px 22px;border:3px solid transparent;
+  display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+  transform:translateY(18px);opacity:0;animation:popIn .65s cubic-bezier(.2,.9,.1,1) forwards;
+}
+.tile:nth-child(1){animation-delay:.08s}.tile:nth-child(3){animation-delay:.26s}.tile:nth-child(5){animation-delay:.44s}
+@keyframes popIn{to{transform:translateY(0);opacity:1}}
+.tile:after{content:"";position:absolute;right:-50px;top:-50px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.45)}
+.factTile{background:var(--fact-soft);border-color:rgba(37,99,235,.22)}
+.storyTile{background:var(--story-soft);border-color:rgba(245,158,11,.30)}
+.actionTile{background:var(--action-soft);border-color:rgba(225,29,72,.22)}
+.badge{align-self:center;background:#fff;border-radius:999px;padding:10px 16px;font-weight:1000;letter-spacing:.08em;font-size:18px;position:relative;z-index:1}
+.factTile .badge{color:var(--fact)}.storyTile .badge{color:#b45309}.actionTile .badge{color:#be123c}
+.icon{font-size:70px;text-align:center;line-height:1;position:relative;z-index:1;filter:drop-shadow(0 14px 18px rgba(0,0,0,.08))}
+.core{font-size:58px;line-height:.92;text-align:center;font-weight:1000;letter-spacing:-.085em;position:relative;z-index:1}
+.case{background:rgba(255,255,255,.72);border:1px solid rgba(17,24,39,.08);border-radius:24px;padding:18px;text-align:center;position:relative;z-index:1}
+.case small{display:block;color:var(--muted);font-weight:1000;margin-bottom:6px;letter-spacing:.08em}.case b{font-size:27px;line-height:1.12;letter-spacing:-.045em;display:block}
+.flowArrow{font-size:72px;text-align:center;color:#7a6d5c;font-weight:1000;animation:pulseX 1.6s ease-in-out infinite}
+@keyframes pulseX{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(6px);opacity:1}}
+.checkbar{position:relative;z-index:1;margin-top:22px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:28px;padding:20px 22px}
+.checkbar .brain{font-size:52px}.checkbar h2{margin:0;font-size:34px;letter-spacing:-.06em}.checkbar p{margin:4px 0 0;color:#4b5563;font-size:22px;font-weight:850;letter-spacing:-.035em}.miniBtn{border:0;background:#172033;color:#fff;border-radius:999px;padding:13px 18px;font-weight:1000;cursor:pointer;white-space:nowrap}
+.reveal{display:none;position:relative;z-index:1;margin-top:18px;grid-template-columns:repeat(4,1fr);gap:12px}.reveal.show{display:grid;animation:fadeUp .35s ease both}.alt{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:22px;padding:16px;text-align:center;font-size:21px;font-weight:950;color:#065f46;letter-spacing:-.035em}
+.system-layout{position:relative;z-index:1;margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.sysPanel{border-radius:34px;border:3px solid transparent;padding:28px;min-height:430px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;opacity:0;transform:translateY(18px);animation:popIn .65s cubic-bezier(.2,.9,.1,1) forwards}.sysPanel:nth-child(2){animation-delay:.18s}
+.sysPanel:after{content:"";position:absolute;right:-70px;top:-70px;width:210px;height:210px;background:rgba(255,255,255,.4);border-radius:50%}
+.system1{background:var(--s1-soft);border-color:rgba(251,146,60,.30)}.system2{background:var(--s2-soft);border-color:rgba(79,70,229,.25)}
+.sysHead{position:relative;z-index:1}.sysTag{display:inline-flex;background:#fff;border-radius:999px;padding:10px 15px;font-weight:1000;letter-spacing:.08em;margin-bottom:18px}.system1 .sysTag{color:#c2410c}.system2 .sysTag{color:#4338ca}.sysTitle{font-size:64px;line-height:.9;font-weight:1000;letter-spacing:-.08em;margin:0}.sysSub{font-size:25px;color:#38445a;font-weight:950;letter-spacing:-.04em;margin:10px 0 0}.qualities{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;position:relative;z-index:1}.quality{background:rgba(255,255,255,.72);border:1px solid rgba(17,24,39,.08);border-radius:20px;padding:15px;font-size:24px;font-weight:1000;letter-spacing:-.05em;text-align:center}.sysCase{position:relative;z-index:1;background:#172033;color:#fff;border-radius:25px;padding:20px;text-align:center}.sysCase small{display:block;color:#fbbf24;font-weight:1000;letter-spacing:.14em;margin-bottom:8px}.sysCase b{font-size:30px;line-height:1.13;letter-spacing:-.055em;display:block}
+.loop{position:relative;z-index:1;margin-top:20px;display:grid;grid-template-columns:1fr 110px 1fr;gap:12px;align-items:center}.loopCard{background:#fff;border:1px solid var(--line);border-radius:30px;padding:22px;text-align:center}.loopCard h3{font-size:34px;margin:0 0 8px;letter-spacing:-.06em}.loopCard p{font-size:22px;line-height:1.28;color:#4b5563;font-weight:850;margin:0;letter-spacing:-.035em}.plus{font-size:60px;text-align:center;color:#746855;font-weight:1000;animation:pulseX 1.6s ease-in-out infinite}
+.lesson{position:relative;z-index:1;margin-top:20px;background:linear-gradient(135deg,#172033,#2d3a52);color:#fff;border-radius:32px;padding:26px;text-align:center}.lesson small{color:#fbbf24;font-weight:1000;letter-spacing:.15em}.lesson div{font-size:42px;line-height:1.08;font-weight:1000;letter-spacing:-.065em;margin-top:8px}
+.scene{position:relative;z-index:1;margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:32px;padding:24px;display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:center}.phone{background:#111827;border-radius:34px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,.18);max-width:420px;margin:auto}.phoneScreen{background:#f8fafc;border-radius:25px;padding:18px}.bubble{background:#e5e7eb;border-radius:18px;padding:14px 16px;margin:10px 0;font-size:20px;font-weight:850}.bubble.me{background:#dbeafe;margin-left:35px}.read{font-size:16px;text-align:right;color:#64748b;font-weight:800}.sceneText h2{font-size:46px;line-height:1;margin:0 0 12px;letter-spacing:-.07em}.sceneText p{font-size:25px;line-height:1.28;margin:0;color:#4b5563;font-weight:850;letter-spacing:-.04em}.sceneText strong{color:var(--action)}
+@media(max-width:1100px){body{padding:14px}.screen{padding:22px;border-radius:26px}.hero,.visual-map,.system-layout,.loop,.scene{grid-template-columns:1fr}.flowArrow,.plus{transform:rotate(90deg);height:72px;display:flex;align-items:center;justify-content:center}.checkbar{grid-template-columns:1fr}.reveal{grid-template-columns:1fr}.qualities{grid-template-columns:1fr}h1{font-size:50px}.lead{font-size:23px}.one-line .formula{font-size:32px}.core{font-size:44px}.tile{min-height:285px}.sysTitle{font-size:48px}.lesson div{font-size:30px}.topbar{justify-content:flex-start;overflow-x:auto}.tab{white-space:nowrap}.checkbar p{font-size:20px}.sceneText h2{font-size:36px}}
+@media print{body{background:#fff;padding:0}.topbar{display:none}.screen{display:block!important;box-shadow:none;border:none;border-radius:0;min-height:100vh;page-break-after:always}.visual-map,.system-layout,.loop,.scene{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="topbar" aria-label="分頁導覽">
+    <button class="tab active" data-target="page-ladder">① 推論階梯</button>
+    <button class="tab" data-target="page-systems">② 快腦 / 慢腦</button>
+    <button class="tab" data-target="page-teach">③ 教學情境</button>
+  </nav>
+
+  <main class="screen active" id="page-ladder">
+    <section class="hero">
+      <div>
+        <div class="kicker"><span class="lights"></span>推論階梯｜視覺化版本</div>
+        <h1>不是事實讓你反應，<br>是你加的故事。</h1>
+        <p class="lead">看見一件事，大腦會自動補劇情，然後你就照著劇情行動。</p>
+      </div>
+      <div class="one-line"><small>一眼理解</small><div class="formula">事實<br>→ 腦補<br>→ 行動</div></div>
+    </section>
+
+    <section class="visual-map" aria-label="事實、腦補、行動三段流程">
+      <article class="tile factTile">
+        <div class="badge">FACT 事實</div>
+        <div class="icon">👀</div>
+        <div class="core">我看到<br>什麼？</div>
+        <div class="case"><small>可確認</small><b>主管已讀<br>沒有回</b></div>
+      </article>
+      <div class="flowArrow">→</div>
+      <article class="tile storyTile">
+        <div class="badge">STORY 腦補</div>
+        <div class="icon">🎬</div>
+        <div class="core">我加了<br>什麼劇情？</div>
+        <div class="case"><small>腦內小劇場</small><b>他是不是<br>不重視我？</b></div>
+      </article>
+      <div class="flowArrow">→</div>
+      <article class="tile actionTile">
+        <div class="badge">ACTION 行動</div>
+        <div class="icon">🚪</div>
+        <div class="core">我做出<br>什麼反應？</div>
+        <div class="case"><small>後果</small><b>我不再<br>主動溝通</b></div>
+      </article>
+    </section>
+
+    <section class="checkbar">
+      <div class="brain">🧠</div>
+      <div><h2>關鍵不是不要想，而是不要太快相信自己。</h2><p>行動前問一句：我確認過了嗎？還有沒有另一種可能？</p></div>
+      <button class="miniBtn" id="showAlt">看另一種可能</button>
+    </section>
+    <section class="reveal" id="altBox">
+      <div class="alt">他正在開會</div>
+      <div class="alt">他想晚點完整回</div>
+      <div class="alt">手機被其他事打斷</div>
+      <div class="alt">他根本沒注意到</div>
+    </section>
+  </main>
+
+  <section class="screen" id="page-systems">
+    <section class="hero">
+      <div>
+        <div class="kicker"><span class="lights"></span>System 1 / System 2｜不是貼內容，是變成畫面</div>
+        <h1>快腦先反應，<br>慢腦再檢查。</h1>
+        <p class="lead">System 1 讓你快速活下來；System 2 讓你不要把第一個感覺當真相。</p>
+      </div>
+      <div class="one-line"><small>一眼理解</small><div class="formula">快反應<br>＋ 慢檢查<br>＝ 好判斷</div></div>
+    </section>
+
+    <section class="system-layout">
+      <article class="sysPanel system1">
+        <div class="sysHead"><div class="sysTag">SYSTEM 1｜快腦</div><h2 class="sysTitle">反射</h2><p class="sysSub">自動、直覺、省力，但容易腦補。</p></div>
+        <div class="qualities"><div class="quality">快</div><div class="quality">省力</div><div class="quality">靠經驗</div><div class="quality">容易誤判</div></div>
+        <div class="sysCase"><small>第一秒反應</small><b>他已讀不回<br>是不是不重視我？</b></div>
+      </article>
+      <article class="sysPanel system2">
+        <div class="sysHead"><div class="sysTag">SYSTEM 2｜慢腦</div><h2 class="sysTitle">反思</h2><p class="sysSub">分析、質疑、校正，但需要耗能。</p></div>
+        <div class="qualities"><div class="quality">慢</div><div class="quality">耗能</div><div class="quality">會分析</div><div class="quality">能校正</div></div>
+        <div class="sysCase"><small>多一秒檢查</small><b>我確認過了嗎？<br>還有別種可能嗎？</b></div>
+      </article>
+    </section>
+
+    <section class="loop">
+      <div class="loopCard"><h3>只有快腦</h3><p>反應很快，但可能把腦補當事實。</p></div>
+      <div class="plus">＋</div>
+      <div class="loopCard"><h3>只有慢腦</h3><p>判斷很細，但每件事都會卡到像電腦更新。</p></div>
+    </section>
+    <section class="lesson"><small>跟推論階梯的關係</small><div>快腦讓你往上衝；慢腦讓你停下來確認。</div></section>
+  </section>
+
+  <section class="screen" id="page-teach">
+    <section class="hero">
+      <div>
+        <div class="kicker"><span class="lights"></span>上課用｜一分鐘情境</div>
+        <h1>讓學員先有感，<br>再給他概念。</h1>
+        <p class="lead">不要先講理論。先給一個人人都遇過的場景，讓他發現自己也會腦補。</p>
+      </div>
+      <div class="one-line"><small>教學順序</small><div class="formula">情境<br>→ 反應<br>→ 檢查</div></div>
+    </section>
+
+    <section class="scene">
+      <div class="phone" aria-label="聊天情境示意">
+        <div class="phoneScreen">
+          <div class="bubble me">主管，今天新人名單我整理好了。</div>
+          <div class="read">已讀 14:08</div>
+          <div style="height:92px"></div>
+          <div class="bubble">......</div>
+          <div class="read">無回覆</div>
+        </div>
+      </div>
+      <div class="sceneText">
+        <h2>學員會秒懂，因為這不是理論，是日常。</h2>
+        <p><strong>畫面先出現「已讀不回」</strong>，再讓三段流程跳出：事實是已讀，腦補是不重視，行動是冷處理。最後反問：你確認過了嗎？</p>
+      </div>
+    </section>
+
+    <section class="visual-map" aria-label="教學三步驟">
+      <article class="tile factTile"><div class="badge">STEP 1</div><div class="icon">📌</div><div class="core">先講<br>事件</div><div class="case"><small>只說事實</small><b>主管已讀<br>沒有回</b></div></article>
+      <div class="flowArrow">→</div>
+      <article class="tile storyTile"><div class="badge">STEP 2</div><div class="icon">💭</div><div class="core">揭露<br>腦補</div><div class="case"><small>讓大家笑出來</small><b>我是不是<br>不重要？</b></div></article>
+      <div class="flowArrow">→</div>
+      <article class="tile actionTile"><div class="badge">STEP 3</div><div class="icon">✅</div><div class="core">回到<br>確認</div><div class="case"><small>變成工具</small><b>我有先<br>問清楚嗎？</b></div></article>
+    </section>
+  </section>
+</div>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+const screens=[...document.querySelectorAll('.screen')];
+tabs.forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    tabs.forEach(t=>t.classList.remove('active'));
+    screens.forEach(s=>s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.target).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+const showAlt=document.getElementById('showAlt');
+const altBox=document.getElementById('altBox');
+if(showAlt){showAlt.addEventListener('click',()=>{altBox.classList.toggle('show');showAlt.textContent=altBox.classList.contains('show')?'收起':'看另一種可能';});}
+</script>
+</body>
+</html>

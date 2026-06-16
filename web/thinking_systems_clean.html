@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>思考的兩套系統｜推論階梯 × 快腦慢腦</title>
+<style>
+:root{
+  --bg:#fbfbfa;
+  --surface:#ffffff;
+  --ink:#16181d;
+  --sub:#5b6068;
+  --faint:#9aa0a8;
+  --line:#e8e8e6;
+  --line-strong:#d8d8d4;
+  --fact:#1f6feb;        /* 事實 - 冷靜藍 */
+  --story:#c2770b;       /* 腦補 - 沉穩琥珀 */
+  --action:#d23a4e;      /* 行動 - 克制紅 */
+  --s1:#c2770b;          /* 快腦 */
+  --s2:#3f4ea8;          /* 慢腦 */
+  --good:#178a5a;
+  --radius:18px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);background:var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5;letter-spacing:-.01em;
+}
+::selection{background:#1f6feb22}
+
+/* ---------- progress nav ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:14px 18px;
+  background:rgba(251,251,250,.78);backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid transparent;transition:border-color .3s;
+}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav a{
+  font-size:14px;font-weight:650;color:var(--sub);text-decoration:none;
+  padding:7px 14px;border-radius:999px;transition:.2s var(--ease);white-space:nowrap;
+}
+.nav a:hover{color:var(--ink);background:#0000000a}
+.nav a.active{color:var(--ink);background:#16181d;color:#fff}
+.bar{position:fixed;top:0;left:0;height:2px;background:var(--ink);z-index:61;width:0}
+
+/* ---------- layout ---------- */
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+section{padding:104px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--faint);
+  text-transform:uppercase;margin-bottom:18px;
+}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:0 0 22px}
+h2{font-size:clamp(28px,4.4vw,46px);line-height:1.06;letter-spacing:-.04em;font-weight:800;margin:0 0 18px}
+.lead{font-size:clamp(18px,2.4vw,23px);color:var(--sub);font-weight:450;max-width:620px;margin:0}
+.lead b{color:var(--ink);font-weight:700}
+
+/* reveal on scroll */
+.r{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.r.in{opacity:1;transform:none}
+.r.d1{transition-delay:.08s}.r.d2{transition-delay:.16s}.r.d3{transition-delay:.24s}.r.d4{transition-delay:.32s}
+
+/* ---------- hero ---------- */
+.hero{padding-top:148px}
+.hero .lead{font-size:clamp(19px,2.6vw,25px)}
+.scrollcue{margin-top:54px;display:inline-flex;align-items:center;gap:10px;color:var(--faint);font-size:14px;font-weight:600}
+.scrollcue span{display:inline-block;width:18px;height:28px;border:1.5px solid var(--line-strong);border-radius:10px;position:relative}
+.scrollcue span:after{content:"";position:absolute;left:50%;top:6px;width:3px;height:6px;border-radius:2px;background:var(--faint);transform:translateX(-50%);animation:wheel 1.6s var(--ease) infinite}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,9px)}}
+
+/* ---------- ladder ---------- */
+.ladder{display:flex;flex-direction:column-reverse;gap:10px;margin-top:8px}
+.rung{
+  display:grid;grid-template-columns:54px 1fr;gap:18px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 22px;position:relative;cursor:default;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s var(--ease);
+}
+.rung .num{
+  width:54px;height:54px;border-radius:14px;display:grid;place-items:center;
+  font-size:20px;font-weight:800;color:var(--faint);background:#f4f4f2;border:1px solid var(--line);
+  transition:.5s var(--ease);
+}
+.rung h3{margin:0;font-size:22px;letter-spacing:-.03em;font-weight:750}
+.rung p{margin:3px 0 0;font-size:15px;color:var(--sub);font-weight:450}
+.rung.lit{border-color:var(--line-strong);box-shadow:0 10px 30px rgba(20,22,28,.07);transform:translateX(6px)}
+.rung.lit .num{color:#fff;background:var(--ink);border-color:var(--ink)}
+.rung[data-tone="fact"].lit .num{background:var(--fact);border-color:var(--fact)}
+.rung[data-tone="story"].lit .num{background:var(--story);border-color:var(--story)}
+.rung[data-tone="action"].lit .num{background:var(--action);border-color:var(--action)}
+.ladder-note{margin-top:26px;display:flex;gap:14px;align-items:flex-start;color:var(--sub);font-size:16px;font-weight:450;background:#f6f6f4;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.ladder-note b{color:var(--ink);font-weight:700}
+.ladder-note .ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:16px}
+
+/* ---------- example strip ---------- */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin-top:10px}
+.cell{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.cell .tag{font-size:12px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+.cell[data-tone="fact"] .tag{color:var(--fact)}
+.cell[data-tone="story"] .tag{color:var(--story)}
+.cell[data-tone="action"] .tag{color:var(--action)}
+.cell .big{font-size:21px;font-weight:750;letter-spacing:-.03em;line-height:1.2}
+.cell .small{font-size:14px;color:var(--faint);font-weight:500}
+.arrow{display:grid;place-items:center;color:var(--line-strong);font-size:24px;font-weight:300}
+.check{
+  margin-top:22px;background:var(--ink);color:#fff;border-radius:var(--radius);padding:24px 26px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:18px;justify-content:space-between;
+}
+.check .q{font-size:clamp(18px,2.4vw,24px);font-weight:700;letter-spacing:-.03em;margin:0}
+.check button{
+  border:0;background:#fff;color:var(--ink);font-weight:700;font-size:15px;
+  padding:12px 20px;border-radius:999px;cursor:pointer;transition:.2s var(--ease);
+}
+.check button:hover{transform:translateY(-1px)}
+.alts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;
+  max-height:0;opacity:0;overflow:hidden;transition:max-height .5s var(--ease),opacity .4s var(--ease),margin .4s}
+.alts.show{max-height:200px;opacity:1;margin-top:14px}
+.alt{background:#f1f9f4;border:1px solid #c9ead6;color:var(--good);border-radius:14px;padding:14px 12px;font-size:15px;font-weight:650;text-align:center}
+
+/* ---------- systems ---------- */
+.sys{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;
+  position:relative;overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.panel:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(20,22,28,.07)}
+.panel .pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:750;letter-spacing:.04em;padding:7px 13px;border-radius:999px;margin-bottom:18px}
+.panel.s1 .pill{color:var(--s1);background:#fbf2e2}
+.panel.s2 .pill{color:var(--s2);background:#ebedf8}
+.panel .name{font-size:40px;font-weight:800;letter-spacing:-.05em;line-height:1;margin:0 0 4px}
+.panel .role{font-size:16px;color:var(--sub);font-weight:500;margin:0 0 22px}
+.traits{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.trait{font-size:14px;font-weight:650;padding:8px 13px;border-radius:10px;background:#f5f5f3;border:1px solid var(--line);color:var(--ink)}
+.panel .speech{font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.35;border-top:1px dashed var(--line-strong);padding-top:18px;color:var(--ink)}
+.panel .speech .lbl{display:block;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.vs{position:relative;text-align:center;margin:22px 0 0;font-size:14px;color:var(--sub);font-weight:500}
+.combine{
+  margin-top:22px;border:1px solid var(--line);border-radius:22px;padding:30px;
+  background:linear-gradient(180deg,#fff,#f7f7f5);text-align:center;
+}
+.combine .formula{font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:-.04em}
+.combine .formula .k1{color:var(--s1)}.combine .formula .k2{color:var(--s2)}.combine .formula .eq{color:var(--good)}
+.combine p{margin:14px auto 0;max-width:520px;color:var(--sub);font-size:16px;font-weight:450}
+
+/* ---------- takeaway ---------- */
+.takeaway{text-align:center;padding:120px 0}
+.takeaway h2{max-width:760px;margin:0 auto 20px}
+.takeaway .lead{margin:0 auto}
+.k{font-weight:800}
+.k.fact{color:var(--fact)}.k.story{color:var(--story)}.k.action{color:var(--action)}
+footer{padding:40px 0 64px;text-align:center;color:var(--faint);font-size:13px;font-weight:500;border-bottom:0}
+footer a{color:var(--sub)}
+
+@media(max-width:760px){
+  section{padding:74px 0}
+  .hero{padding-top:120px}
+  .flow{grid-template-columns:1fr;gap:8px}
+  .flow .arrow{transform:rotate(90deg);padding:2px 0}
+  .alts{grid-template-columns:1fr 1fr}
+  .sys{grid-template-columns:1fr}
+  .nav a:not(.active){display:none}
+  .nav{justify-content:space-between}
+  .nav a.active{display:inline-block}
+  .nav .brandlink{display:inline-block!important;color:var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){
+  .r{transition:none;opacity:1;transform:none}
+  .scrollcue span:after{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<nav class="nav" id="nav">
+  <a href="#hero" class="brandlink" style="display:none">思考系統</a>
+  <a href="#ladder">推論階梯</a>
+  <a href="#example">一個日常例子</a>
+  <a href="#systems">快腦 × 慢腦</a>
+  <a href="#takeaway">總結</a>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <div class="eyebrow r"><span class="dot"></span>思考的兩套系統</div>
+      <h1 class="r d1">你以為你在<br>對「事實」反應。</h1>
+      <p class="lead r d2">其實你反應的，是大腦<b>自動補上的那段故事</b>。看懂這件事，你就能在衝動之前，多按一個暫停鍵。</p>
+      <div class="scrollcue r d3"><span></span>往下捲，三分鐘看懂</div>
+    </div>
+  </section>
+
+  <!-- LADDER -->
+  <section id="ladder">
+    <div class="wrap">
+      <div class="eyebrow r" style="color:var(--fact)"><span class="dot"></span>推論階梯 · Ladder of Inference</div>
+      <h2 class="r d1">同一件事，<br>你卻爬了一整座階梯。</h2>
+      <p class="lead r d2" style="margin-bottom:40px">從「看見」到「行動」之間，大腦悄悄爬了好幾階——每一階都離原本的事實更遠一點。捲動時看它一階一階亮起來。</p>
+
+      <div class="ladder" id="ladderEl">
+        <div class="rung r" data-tone="fact"><div class="num">1</div><div><h3>看見事實</h3><p>真實、完整、像錄影機一樣的原始畫面。</p></div></div>
+        <div class="rung r" data-tone="fact"><div class="num">2</div><div><h3>挑選資料</h3><p>你只注意到其中一部分，其他自動忽略。</p></div></div>
+        <div class="rung r" data-tone="story"><div class="num">3</div><div><h3>加上意義</h3><p>用自己的文化與經驗,替畫面配上解讀。</p></div></div>
+        <div class="rung r" data-tone="story"><div class="num">4</div><div><h3>形成假設</h3><p>「他大概是……」——故事開始成形。</p></div></div>
+        <div class="rung r" data-tone="action"><div class="num">5</div><div><h3>下了結論</h3><p>變成一個你深信不疑的信念。</p></div></div>
+        <div class="rung r" data-tone="action"><div class="num">6</div><div><h3>採取行動</h3><p>你照著結論做反應——卻以為自己只是「就事論事」。</p></div></div>
+      </div>
+
+      <div class="ladder-note r"><span class="ic">↺</span><div><b>回饋迴路:</b>你的信念會反過來決定你下次「看見」什麼。於是同樣的故事，越爬越順、越爬越快。</div></div>
+    </div>
+  </section>
+
+  <!-- EXAMPLE -->
+  <section id="example">
+    <div class="wrap">
+      <div class="eyebrow r" style="color:var(--story)"><span class="dot"></span>套到一個日常例子</div>
+      <h2 class="r d1">「主管已讀，沒有回。」</h2>
+      <p class="lead r d2" style="margin-bottom:40px">同樣一條訊息，看看階梯怎麼把<b>一個事實</b>變成<b>一個行動</b>。</p>
+
+      <div class="flow">
+        <div class="cell r" data-tone="fact"><span class="tag">事實</span><span class="big">已讀，但沒回覆。</span><span class="small">可以被確認</span></div>
+        <div class="arrow r d1">→</div>
+        <div class="cell r d1" data-tone="story"><span class="tag">腦補</span><span class="big">他是不是不重視我？</span><span class="small">腦內小劇場</span></div>
+        <div class="arrow r d2">→</div>
+        <div class="cell r d2" data-tone="action"><span class="tag">行動</span><span class="big">那我也不主動了。</span><span class="small">真實的後果</span></div>
+      </div>
+
+      <div class="check r d2">
+        <p class="q">在行動之前，先問一句：我確認過了嗎？</p>
+        <button id="altBtn">還有別種可能？</button>
+      </div>
+      <div class="alts" id="alts">
+        <div class="alt">他正在開會</div>
+        <div class="alt">想晚點完整回</div>
+        <div class="alt">被別的事打斷</div>
+        <div class="alt">根本沒注意到</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYSTEMS -->
+  <section id="systems">
+    <div class="wrap">
+      <div class="eyebrow r" style="color:var(--s2)"><span class="dot"></span>快腦 × 慢腦 · System 1 / System 2</div>
+      <h2 class="r d1">誰讓你爬得這麼快？</h2>
+      <p class="lead r d2" style="margin-bottom:40px">大腦有兩套系統。一套負責<b>瞬間反應</b>，一套負責<b>停下來檢查</b>。問題不在於用哪一套，而在於知道<b>現在該換哪一套</b>。</p>
+
+      <div class="sys">
+        <div class="panel s1 r">
+          <span class="pill">SYSTEM 1 · 快腦</span>
+          <p class="name">反射</p>
+          <p class="role">自動、直覺、幾乎不費力。</p>
+          <div class="traits"><span class="trait">快</span><span class="trait">省力</span><span class="trait">靠經驗</span><span class="trait">容易腦補</span></div>
+          <p class="speech"><span class="lbl">第一秒它會說</span>「已讀不回，一定是不重視我。」</p>
+        </div>
+        <div class="panel s2 r d1">
+          <span class="pill">SYSTEM 2 · 慢腦</span>
+          <p class="name">反思</p>
+          <p class="role">分析、質疑、會校正，但耗能。</p>
+          <div class="traits"><span class="trait">慢</span><span class="trait">費力</span><span class="trait">會分析</span><span class="trait">能修正</span></div>
+          <p class="speech"><span class="lbl">慢一秒它會問</span>「我確認過了嗎？有沒有別的可能？」</p>
+        </div>
+      </div>
+
+      <div class="combine r d2">
+        <div class="formula"><span class="k1">快反應</span> ＋ <span class="k2">慢檢查</span> ＝ <span class="eq">好判斷</span></div>
+        <p>只靠快腦，會把腦補當事實;只靠慢腦,每件小事都卡住像在更新系統。快腦帶你衝上階梯，慢腦讓你在頂端停一下、往回看一眼。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAKEAWAY -->
+  <section class="takeaway" id="takeaway">
+    <div class="wrap">
+      <div class="eyebrow r" style="justify-content:center;color:var(--faint)"><span class="dot"></span>一句話帶走</div>
+      <h2 class="r d1">關鍵不是不要想，<br>而是不要太快相信自己。</h2>
+      <p class="lead r d2"><span class="k fact">事實</span> → <span class="k story">腦補</span> → <span class="k action">行動</span>。行動之前，在腦補那一階，多按一個暫停鍵。</p>
+    </div>
+  </section>
+
+  <footer>
+    參考：Daniel Kahneman《快思慢想》(System 1 / System 2)、Chris Argyris「推論階梯」 · 自學視覺化筆記
+  </footer>
+</main>
+
+<script>
+// progress bar + nav state
+const bar=document.getElementById('bar');
+const nav=document.getElementById('nav');
+const navLinks=[...nav.querySelectorAll('a')];
+const sections=[...document.querySelectorAll('section[id]')];
+function onScroll(){
+  const h=document.documentElement;
+  const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
+  bar.style.width=(p*100)+'%';
+  nav.classList.toggle('scrolled',h.scrollTop>10);
+  let cur=sections[0].id;
+  for(const s of sections){ if(s.getBoundingClientRect().top<=140) cur=s.id; }
+  navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+}
+document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// reveal on scroll
+const io=new IntersectionObserver((es)=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+},{threshold:.18,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.r').forEach(el=>io.observe(el));
+
+// ladder lights up rung by rung as it scrolls through center
+const rungs=[...document.querySelectorAll('.rung')];
+const lio=new IntersectionObserver((es)=>{
+  es.forEach(e=>e.target.classList.toggle('lit',e.isIntersecting));
+},{threshold:.6,rootMargin:'-30% 0px -30% 0px'});
+rungs.forEach(r=>lio.observe(r));
+
+// alternatives reveal
+const altBtn=document.getElementById('altBtn');
+const alts=document.getElementById('alts');
+altBtn.addEventListener('click',()=>{
+  const open=alts.classList.toggle('show');
+  altBtn.textContent=open?'收起':'還有別種可能？';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{
+  "project_name": "system-thinking-ai-notes-web",
+  "goal": "把吳兆田系統思考課程轉成主管訓練用互動網頁，不是逐字稿，不是講義搬運。",
+  "design_principles": [
+    "一屏只講一個核心觀念",
+    "先讓讀者一眼看懂，再提供細節展開",
+    "用三色系統固定認知：藍色=事實/目標，橘色=腦補/阻力，紅色=行動/後果，紫藍=慢腦/後設認知",
+    "每個模型都要有管理應用，不只理論",
+    "每個章節都要能變成早會或主管訓練的一頁投影"
+  ],
+  "pages": [
+    {
+      "id": "intro",
+      "title": "從有想法，到會思考",
+      "purpose": "建立課程總主軸",
+      "hero_text": "AI 不是幫你更快產出，而是幫你做出更好的判斷。"
+    },
+    {
+      "id": "ai_levels",
+      "title": "AI 三層次",
+      "purpose": "讓讀者理解工讀生 AI、專家 AI、管理者分身 AI 的差異",
+      "layout": "三層階梯卡片"
+    },
+    {
+      "id": "ladder",
+      "title": "推論階梯",
+      "purpose": "用事實→腦補→行動一眼看懂大腦如何誤判",
+      "layout": "三段流程 + 可展開六階"
+    },
+    {
+      "id": "systems",
+      "title": "快腦 × 慢腦",
+      "purpose": "讓讀者知道 System 1 與 System 2 的差異",
+      "layout": "左右對比卡片 + 互動案例"
+    },
+    {
+      "id": "metacognition",
+      "title": "後設認知暫停鍵",
+      "purpose": "把後設認知變成可操作的三問",
+      "layout": "大型暫停鍵 + 三個檢查問題"
+    },
+    {
+      "id": "process",
+      "title": "找戰犯 vs 改流程",
+      "purpose": "把系統思考落地到流程管理",
+      "layout": "左右對比 + 流程修正 checklist"
+    },
+    {
+      "id": "teamwork",
+      "title": "各司其職 vs 團隊補位",
+      "purpose": "說明 overlap、double check、補位的重要性",
+      "layout": "棒球場/得來速流程視覺化"
+    },
+    {
+      "id": "formula",
+      "title": "突破慣性公式 P = H × D - I",
+      "purpose": "讓主管知道要從 P 開始，觀察 H，推估 D/I",
+      "layout": "公式主視覺 + 三張變數卡 + 管理案例"
+    },
+    {
+      "id": "problem_definition",
+      "title": "管理痛點描述練習",
+      "purpose": "把抱怨改寫成可分析命題",
+      "layout": "錯誤描述 vs 正確描述表格 + 輸入模板"
+    }
+  ]
+}

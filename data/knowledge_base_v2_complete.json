@@ -1,0 +1,69 @@
+{
+  "version": "v2_complete_pack",
+  "generated_at": "2026-06-16T05:53:32.357962",
+  "course": "突破慣性，從系統思考開始｜吳兆田系統思考 × AI 管理者分身",
+  "segments": [
+    {
+      "id": "wu_1",
+      "title": "AI 分身、推論階梯、後設認知、System 1/System 2"
+    },
+    {
+      "id": "wu_2",
+      "title": "流程設計、團隊補位、P=H×D-I、問題描述"
+    },
+    {
+      "id": "wu_3",
+      "title": "習慣領域、大腦原則、問題 vs 煩惱、進步型組織"
+    },
+    {
+      "id": "wu_4",
+      "title": "結構影響行為、心智模型、造局者、AI 行動計畫教練"
+    }
+  ],
+  "core_thesis": "這堂課的核心是突破慣性，從系統思考開始；AI 的價值不是幫你做事，而是透過系統思考與後設認知，協助管理者做出妙策、訓練行為習慣、改造流程。",
+  "models": [
+    "AI三層級",
+    "推論階梯",
+    "後設認知",
+    "System 1/System 2",
+    "流程補位/Double Check",
+    "P=H×D-I",
+    "冰山模型",
+    "問題描述：目標與現況落差",
+    "習慣領域",
+    "大腦三原則",
+    "同理不是同意",
+    "進步型組織",
+    "結構影響行為",
+    "心智模型",
+    "造局者",
+    "AI 行動計畫教練"
+  ],
+  "files": {
+    "raw_transcripts": [
+      "raw_transcripts/01_wu_chaotien_1_raw_reconstructed.md",
+      "raw_transcripts/02_wu_chaotien_2_raw_reconstructed.md",
+      "raw_transcripts/03_wu_chaotien_3_raw_reconstructed.md",
+      "raw_transcripts/04_wu_chaotien_4_raw_reconstructed.md"
+    ],
+    "user_notes": [
+      "user_notes/01_user_notes_segment_1.md",
+      "user_notes/02_user_notes_segment_2.md",
+      "user_notes/03_user_notes_segment_3.md",
+      "user_notes/04_user_notes_segment_4.md"
+    ],
+    "processed": [
+      "processed_notes/00_master_framework_v2.md"
+    ],
+    "web": [
+      "web/thinking_systems_clean.html",
+      "web/thinking_systems_visual_story.html",
+      "web/inference_ladder_visual.html"
+    ],
+    "assets": [
+      "assets/IMG_5849.jpeg",
+      "assets/IMG_5850.jpeg",
+      "assets/IMG_5854.JPG"
+    ]
+  }
+}

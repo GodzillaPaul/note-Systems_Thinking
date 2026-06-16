@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>推論階梯｜一眼看懂版</title>
+  <style>
+    :root{
+      --bg:#f6f2ea;
+      --ink:#172033;
+      --muted:#64748b;
+      --fact:#2563eb;
+      --fact-soft:#dbeafe;
+      --mind:#f59e0b;
+      --mind-soft:#fff3c4;
+      --act:#e11d48;
+      --act-soft:#ffe4e6;
+      --card:#fffdf8;
+      --line:#d7cec0;
+      --shadow:0 26px 70px rgba(35,28,19,.14);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 10%,rgba(37,99,235,.12),transparent 28%),radial-gradient(circle at 90% 0%,rgba(245,158,11,.16),transparent 32%),linear-gradient(135deg,#fbf7ef,#efe7da)}
+    body{display:flex;align-items:center;justify-content:center;padding:24px;}
+    .slide{width:min(1500px,100%);aspect-ratio:16/9;min-height:760px;background:rgba(255,253,248,.9);border:1px solid rgba(70,55,35,.13);border-radius:34px;box-shadow:var(--shadow);padding:38px 44px 34px;position:relative;overflow:hidden;}
+    .slide::after{content:"";position:absolute;right:-130px;top:-120px;width:430px;height:430px;border-radius:50%;background:rgba(225,29,72,.06);}
+    .top{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto;align-items:start;gap:20px;margin-bottom:22px;}
+    .badge{display:inline-flex;align-items:center;gap:9px;font-weight:900;color:#475569;background:#fff;border:1px solid #e7dfd2;border-radius:999px;padding:8px 13px;font-size:14px;box-shadow:0 10px 22px rgba(35,28,19,.07)}
+    .lights{width:10px;height:10px;border-radius:999px;background:var(--fact);box-shadow:18px 0 0 var(--mind),36px 0 0 var(--act);margin-right:36px;}
+    h1{font-size:64px;line-height:.92;margin:12px 0 8px;letter-spacing:-.07em;font-weight:1000;}
+    .lead{font-size:28px;line-height:1.25;margin:0;font-weight:900;letter-spacing:-.045em;color:#263245;}
+    .lead strong{color:var(--act)}
+    .one-line{background:#172033;color:white;border-radius:24px;padding:20px 24px;min-width:430px;box-shadow:0 20px 45px rgba(23,32,51,.22)}
+    .one-line small{display:block;color:#fcd34d;font-weight:950;letter-spacing:.12em;margin-bottom:8px;}
+    .one-line div{font-size:25px;line-height:1.28;font-weight:950;letter-spacing:-.045em;}
+    .main{position:relative;z-index:2;display:grid;grid-template-columns:1.2fr .8fr;gap:26px;align-items:stretch;}
+    .map{background:rgba(255,255,255,.72);border:1px solid rgba(23,32,51,.08);border-radius:30px;padding:24px 24px 22px;box-shadow:0 16px 36px rgba(35,28,19,.07);}
+    .legend{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+    .legend div{border-radius:18px;padding:12px 14px;font-weight:950;font-size:18px;text-align:center;letter-spacing:-.04em;}
+    .l-fact{background:var(--fact-soft);color:#1d4ed8}.l-mind{background:var(--mind-soft);color:#b45309}.l-act{background:var(--act-soft);color:#be123c}
+    .ladder{display:grid;grid-template-columns:1fr;gap:9px;position:relative;padding-left:8px;}
+    .step{display:grid;grid-template-columns:86px 1fr 210px;align-items:center;gap:16px;min-height:72px;background:white;border:1px solid rgba(23,32,51,.08);border-radius:22px;padding:12px 16px;position:relative;box-shadow:0 10px 24px rgba(23,32,51,.045);}
+    .step::before{content:"";position:absolute;left:-8px;top:18px;bottom:18px;width:8px;border-radius:999px;background:var(--c);}
+    .tag{border-radius:15px;background:var(--soft);color:var(--c);font-size:17px;font-weight:1000;text-align:center;padding:11px 8px;}
+    .step h2{margin:0;font-size:27px;letter-spacing:-.05em;line-height:1;font-weight:1000;}
+    .step p{margin:5px 0 0;color:#64748b;font-size:15px;font-weight:800;line-height:1.25;}
+    .example{font-size:18px;font-weight:950;color:#1f2937;background:#f8fafc;border-radius:16px;padding:11px 12px;text-align:center;border:1px solid #e5e7eb;line-height:1.25;}
+    .fact{--c:var(--fact);--soft:var(--fact-soft)}.mind{--c:var(--mind);--soft:var(--mind-soft)}.act{--c:var(--act);--soft:var(--act-soft)}
+    .arrow{display:flex;justify-content:center;align-items:center;color:#9ca3af;font-size:18px;font-weight:1000;height:6px;margin:-2px 0;}
+    .side{display:flex;flex-direction:column;gap:16px;}
+    .scene{background:linear-gradient(135deg,#172033,#2b3650);color:white;border-radius:30px;padding:24px;box-shadow:0 18px 42px rgba(23,32,51,.22);position:relative;overflow:hidden;min-height:190px;}
+    .scene::after{content:"已讀不回";position:absolute;right:-10px;bottom:-18px;font-size:64px;font-weight:1000;color:rgba(255,255,255,.055);letter-spacing:-.08em;}
+    .scene small{display:block;color:#fcd34d;font-size:14px;font-weight:950;letter-spacing:.12em;margin-bottom:10px;}
+    .scene h2{font-size:38px;line-height:1.05;letter-spacing:-.06em;margin:0 0 12px;font-weight:1000;}
+    .scene p{margin:0;color:#dbe4f0;font-size:18px;font-weight:800;line-height:1.45;}
+    .danger{background:#fff7ed;border:1px solid #fed7aa;border-radius:26px;padding:20px 22px;}
+    .danger b{display:block;font-size:26px;font-weight:1000;letter-spacing:-.05em;color:#9a3412;margin-bottom:8px;}
+    .danger p{margin:0;color:#57534e;font-size:19px;font-weight:850;line-height:1.45;}
+    .check{background:white;border:1px solid rgba(23,32,51,.08);border-radius:26px;padding:20px 22px;box-shadow:0 14px 30px rgba(35,28,19,.07);}
+    .check h3{margin:0 0 14px;font-size:25px;font-weight:1000;letter-spacing:-.05em;}
+    .q{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;margin:10px 0;font-size:19px;font-weight:950;line-height:1.25;color:#263245;}
+    .q span{width:28px;height:28px;border-radius:10px;background:#eef2ff;color:#3730a3;display:grid;place-items:center;font-size:15px;font-weight:1000;}
+    .bottom{position:relative;z-index:2;margin-top:18px;background:#172033;color:white;border-radius:24px;padding:18px 24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:31px;font-weight:1000;letter-spacing:-.055em;box-shadow:0 18px 42px rgba(23,32,51,.16)}
+    .bottom strong{color:#fcd34d}
+    @media(max-width:1050px){body{padding:0}.slide{aspect-ratio:auto;min-height:100vh;border-radius:0}.top,.main{grid-template-columns:1fr}.one-line{min-width:auto}.step{grid-template-columns:74px 1fr}.example{grid-column:2}.legend{grid-template-columns:1fr}.bottom{font-size:24px}}
+    @media print{body{background:white;padding:0}.slide{box-shadow:none;border:0;border-radius:0;min-height:auto}.bottom{box-shadow:none}}
+  </style>
+</head>
+<body>
+  <section class="slide">
+    <header class="top">
+      <div>
+        <div class="badge"><span class="lights"></span>Ladder of Inference｜系統思考工具</div>
+        <h1>推論階梯</h1>
+        <p class="lead">我們常常不是回應<strong>事實</strong>，而是回應<strong>自己腦補後的事實</strong>。</p>
+      </div>
+      <div class="one-line">
+        <small>一眼看懂</small>
+        <div>事實只有一個，<br>解讀卻可以爬很高。</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="map">
+        <div class="legend">
+          <div class="l-fact">藍色：客觀事實</div>
+          <div class="l-mind">橘色：主觀解讀</div>
+          <div class="l-act">紅色：行動後果</div>
+        </div>
+
+        <div class="ladder" aria-label="推論階梯六步驟">
+          <div class="step fact">
+            <div class="tag">1 事實</div>
+            <div><h2>真正發生了什麼？</h2><p>先把攝影機拍得到的內容說清楚。</p></div>
+            <div class="example">主管已讀</div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="step fact">
+            <div class="tag">2 選擇</div>
+            <div><h2>我只注意到哪一段？</h2><p>我們會挑選自己在意的資料。</p></div>
+            <div class="example">他沒有回我</div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="step mind">
+            <div class="tag">3 解讀</div>
+            <div><h2>我怎麼解釋它？</h2><p>開始把事件加上自己的意思。</p></div>
+            <div class="example">他不重視我</div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="step mind">
+            <div class="tag">4 假設</div>
+            <div><h2>我開始推論什麼？</h2><p>腦內小劇場正式開演。</p></div>
+            <div class="example">他對我有意見</div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="step mind">
+            <div class="tag">5 信念</div>
+            <div><h2>我相信了什麼？</h2><p>一次事件變成對人的判斷。</p></div>
+            <div class="example">主管不支持我</div>
+          </div>
+          <div class="arrow">↓</div>
+          <div class="step act">
+            <div class="tag">6 行動</div>
+            <div><h2>我接下來怎麼做？</h2><p>行動會反過來強化原本的誤會。</p></div>
+            <div class="example">我不再主動溝通</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side">
+        <div class="scene">
+          <small>教學案例</small>
+          <h2>只是一個<br>「已讀不回」</h2>
+          <p>如果沒有停下來確認，我們會一路從事實爬到情緒、信念，最後做出錯誤反應。</p>
+        </div>
+
+        <div class="danger">
+          <b>最危險的地方</b>
+          <p>我們常把「我的解讀」當成「客觀事實」，然後還很有自信地採取行動。</p>
+        </div>
+
+        <div class="check">
+          <h3>行動前，先問三句</h3>
+          <div class="q"><span>1</span><div>我看到的是事實，還是解讀？</div></div>
+          <div class="q"><span>2</span><div>我是不是只挑自己想看的資料？</div></div>
+          <div class="q"><span>3</span><div>我有沒有先確認，再反應？</div></div>
+        </div>
+      </aside>
+    </main>
+
+    <div class="bottom">停在行動前，先往下走一階：<strong>我確認過了嗎？</strong></div>
+  </section>
+</body>
+</html>

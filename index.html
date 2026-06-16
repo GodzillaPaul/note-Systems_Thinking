@@ -1,1 +1,2593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>突破慣性，從系統思考開始｜吳兆田課程自學筆記</title>
+  <style>
+    :root {
+      --paper: #fbfaf7;
+      --paper-2: #f1eee8;
+      --ink: #18202a;
+      --muted: #667080;
+      --line: #d9d3c8;
+      --card: #ffffff;
+      --fact: #2468d8;
+      --story: #c97812;
+      --action: #cf334d;
+      --slow: #6848b8;
+      --flow: #16845d;
+      --dark: #151b22;
+      --shadow: 0 16px 42px rgba(24, 32, 42, 0.12);
+      --radius: 8px;
+    }
 
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      width: 0;
+      height: 3px;
+      background: var(--action);
+      z-index: 50;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(251, 250, 247, 0.9);
+      border-bottom: 1px solid rgba(217, 211, 200, 0.8);
+      backdrop-filter: blur(14px);
+      overflow-x: auto;
+    }
+
+    .brand {
+      flex: 0 0 auto;
+      font-weight: 900;
+      color: var(--dark);
+      white-space: nowrap;
+      margin-right: 6px;
+    }
+
+    .topbar a {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: var(--radius);
+    }
+
+    .topbar a.active,
+    .topbar a:hover {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .hero-inner {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 96px 0 64px;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(340px, 0.75fr);
+      gap: 30px;
+      align-items: end;
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid currentColor;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .label::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 820px;
+      margin: 22px 0 20px;
+      font-size: 4.2rem;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 0;
+      font-size: 1.35rem;
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 650;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 40px;
+      max-width: 980px;
+    }
+
+    .hero-map {
+      display: grid;
+      gap: 10px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-map h2 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .map-row {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 10px;
+      align-items: center;
+      min-height: 58px;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .map-row b {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--dark);
+    }
+
+    .map-row span {
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 750;
+    }
+
+    .hero-tile {
+      min-height: 120px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-tile b {
+      display: block;
+      font-size: 1.18rem;
+      margin-bottom: 8px;
+    }
+
+    .hero-tile span {
+      display: block;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 650;
+    }
+
+    .act-path {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .act-card {
+      position: relative;
+      min-height: 360px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .act-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: var(--fact);
+    }
+
+    .act-card:nth-child(2)::before { background: var(--flow); }
+    .act-card:nth-child(3)::before { background: var(--slow); }
+
+    .act-kicker {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 9px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .act-card h3 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    .act-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .act-card ul {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .act-card li {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--paper-2);
+      color: var(--dark);
+      font-weight: 800;
+    }
+
+    .act-bridge {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .bridge-chip {
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.12);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .bridge-arrow {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.56);
+      font-weight: 900;
+    }
+
+    section {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(280px, 0.55fr);
+      gap: 34px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+
+    .section-head h2 {
+      margin: 10px 0 0;
+      font-size: 2.75rem;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 650;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 22px rgba(24, 32, 42, 0.05);
+      padding: 22px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 8px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fff;
+      background: var(--dark);
+    }
+
+    .tag.fact { background: var(--fact); }
+    .tag.story { background: var(--story); }
+    .tag.action { background: var(--action); }
+    .tag.slow { background: var(--slow); }
+    .tag.flow { background: var(--flow); }
+
+    .ai-level {
+      min-height: 285px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ai-level strong {
+      display: block;
+      font-size: 3rem;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .ai-level[data-active="true"] {
+      border-color: var(--fact);
+      box-shadow: var(--shadow);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 7px 9px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .ladder-board {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .ladder-steps {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .step b {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: var(--dark);
+    }
+
+    .step.fact b { background: var(--fact); }
+    .step.story b { background: var(--story); }
+    .step.action b { background: var(--action); }
+
+    .step h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .step p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 650;
+    }
+
+    .case-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 6px;
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .segmented button {
+      min-height: 44px;
+      border: 0;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--dark);
+      box-shadow: 0 6px 14px rgba(24, 32, 42, 0.08);
+    }
+
+    .case-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .case-box {
+      min-height: 230px;
+      padding: 20px;
+      border-radius: var(--radius);
+      color: #fff;
+    }
+
+    .case-box h3 {
+      margin: 0 0 18px;
+      font-size: 1.1rem;
+    }
+
+    .case-box p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 1.25rem;
+      line-height: 1.35;
+      font-weight: 850;
+    }
+
+    .case-box.fact { background: var(--fact); }
+    .case-box.story { background: var(--story); }
+    .case-box.action { background: var(--action); }
+
+    .source-image {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    figure {
+      margin: 0;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    figcaption {
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 750;
+    }
+
+    .visual-lab {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .visual-panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .mini-ladder {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mini-rung {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 12px;
+      align-items: center;
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--paper-2);
+      border-left: 6px solid var(--fact);
+      font-weight: 800;
+    }
+
+    .mini-rung.story { border-left-color: var(--story); }
+    .mini-rung.action { border-left-color: var(--action); }
+
+    .mini-rung span {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .example-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .example-card {
+      padding: 16px;
+      border-radius: var(--radius);
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+    }
+
+    .example-card b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+
+    .example-card span {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .brain-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .brain-lane {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .brain-lane h3 {
+      margin: 0 0 12px;
+    }
+
+    .brain-lane .chip {
+      display: inline-block;
+      margin: 0 6px 8px 0;
+      padding: 6px 8px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: var(--story);
+      font-size: 0.9rem;
+      font-weight: 850;
+    }
+
+    .brain-lane.slow .chip { background: var(--slow); }
+
+    .circuit-visual {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      min-height: 100%;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .circuit-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .circuit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .node {
+      min-height: 72px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.11);
+      color: rgba(255, 255, 255, 0.86);
+      font-weight: 850;
+    }
+
+    .node.primary {
+      background: #fff;
+      color: var(--dark);
+    }
+
+    .circuit-caption {
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 700;
+    }
+
+    .systems {
+      display: grid;
+      grid-template-columns: 1fr 76px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .system-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .system-card h3 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+    }
+
+    .system-card ul {
+      margin: 18px 0 0;
+      padding-left: 1.1rem;
+    }
+
+    .system-card li { margin: 8px 0; }
+
+    .plus {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 2.4rem;
+      font-weight: 900;
+    }
+
+    .pause-line {
+      margin-top: 14px;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .brain-methods {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .method-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .method {
+      min-height: 136px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .method b {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin-bottom: 12px;
+      border-radius: var(--radius);
+      background: var(--slow);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .method h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+
+    .method p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 0.95rem;
+    }
+
+    .definition-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .definition {
+      min-height: 180px;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .definition strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--dark);
+      font-size: 1.25rem;
+    }
+
+    .definition span {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .problem-compare {
+      display: grid;
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .bad-list,
+    .good-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bad-list li,
+    .good-list li {
+      padding: 14px;
+      border-radius: var(--radius);
+      font-weight: 800;
+    }
+
+    .bad-list li {
+      background: #fff0f2;
+      color: #9f1d33;
+      border: 1px solid #f1c6ce;
+    }
+
+    .good-list li {
+      background: #eef9f3;
+      color: #116d4f;
+      border: 1px solid #c4ead5;
+    }
+
+    .progress-org {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .progress-card {
+      min-height: 210px;
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .progress-card b {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 6px 9px;
+      border-radius: var(--radius);
+      color: #fff;
+      background: var(--flow);
+    }
+
+    .score-curve {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      min-height: 280px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .round {
+      display: grid;
+      gap: 10px;
+      align-content: end;
+      min-height: 230px;
+    }
+
+    .bar {
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff, rgba(255,255,255,.62));
+    }
+
+    .round b {
+      font-size: 1.45rem;
+    }
+
+    .round span {
+      color: rgba(255,255,255,.72);
+      font-weight: 750;
+      font-size: 0.92rem;
+    }
+
+    .structure-map {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .structure-card {
+      min-height: 250px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .structure-card b {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 9px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .structure-card ul {
+      margin: 12px 0 0;
+      padding-left: 1.1rem;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .mindshift {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .mind-card {
+      min-height: 230px;
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .mind-card h3 {
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+    }
+
+    .mind-card p {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .arrow-block {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 2rem;
+      font-weight: 900;
+    }
+
+    .study-overview {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1.1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .study-map {
+      display: grid;
+      gap: 10px;
+    }
+
+    .study-step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      align-items: start;
+      min-height: 88px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .study-step[aria-selected="true"] {
+      border-color: var(--fact);
+      box-shadow: var(--shadow);
+    }
+
+    .study-step b {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .study-step h3 {
+      margin: 0 0 4px;
+      font-size: 1.08rem;
+    }
+
+    .study-step p {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 0.95rem;
+    }
+
+    .lesson-board {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      min-height: 100%;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .lesson-board .tag {
+      width: max-content;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .lesson-board h3 {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .lesson-board p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 700;
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .lesson-note {
+      min-height: 142px;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .lesson-note b {
+      display: block;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .lesson-note span {
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 700;
+    }
+
+    .study-check {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .check-tile {
+      min-height: 118px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .check-tile b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .compare .bad {
+      border-top: 5px solid var(--action);
+    }
+
+    .compare .good {
+      border-top: 5px solid var(--flow);
+    }
+
+    .flow-map {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .flow-step {
+      min-height: 136px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .flow-step b {
+      display: block;
+      color: var(--flow);
+      margin-bottom: 10px;
+    }
+
+    .formula-zone {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(300px, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .formula {
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      background: var(--dark);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 30px;
+      text-align: center;
+    }
+
+    .formula strong {
+      display: block;
+      font-size: 4.1rem;
+      line-height: 1.05;
+    }
+
+    .formula span {
+      display: block;
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 1.08rem;
+      font-weight: 750;
+    }
+
+    .slider-panel {
+      display: grid;
+      gap: 12px;
+    }
+
+    .slider-row {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--dark);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .slider-row input {
+      width: 100%;
+      accent-color: var(--fact);
+    }
+
+    .score {
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--paper-2);
+      border: 1px solid var(--line);
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .problem-builder {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-weight: 900;
+      color: var(--dark);
+    }
+
+    .field textarea {
+      min-height: 130px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .output {
+      margin-top: 12px;
+      padding: 20px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 850;
+    }
+
+    .checklist {
+      counter-reset: check;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      counter-increment: check;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+      min-height: 112px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .checklist li::before {
+      content: counter(check);
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      background: var(--flow);
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .quote-wall {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .quiz-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(320px, 1.18fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .quiz-status {
+      display: grid;
+      align-content: center;
+      gap: 12px;
+      min-height: 100%;
+      padding: 26px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .quiz-status strong {
+      font-size: 4rem;
+      line-height: 1;
+    }
+
+    .quiz-status p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.76);
+      font-weight: 750;
+    }
+
+    .quiz-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .quiz-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .quiz-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quiz-options button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 800;
+      text-align: left;
+      padding: 10px 12px;
+    }
+
+    .quiz-options button.correct {
+      background: #eaf8f1;
+      border-color: #a8dcc1;
+      color: #116d4f;
+    }
+
+    .quiz-options button.wrong {
+      background: #fff0f2;
+      border-color: #f1c6ce;
+      color: #9f1d33;
+    }
+
+    .prompt-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(320px, 1.2fr);
+      gap: 14px;
+      margin-top: 14px;
+      align-items: stretch;
+    }
+
+    .prompt-panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .prompt-panel textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .prompt-output {
+      display: grid;
+      gap: 12px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .prompt-output pre {
+      white-space: pre-wrap;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.86);
+      font-family: inherit;
+      font-weight: 750;
+      line-height: 1.65;
+    }
+
+    blockquote {
+      margin: 0;
+      min-height: 150px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--dark);
+      font-size: 1.18rem;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    footer {
+      padding: 36px 18px 52px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    @media (max-width: 940px) {
+      .hero { min-height: auto; }
+      .hero-inner { padding-top: 70px; }
+      h1 { font-size: 2.85rem; }
+      .hero p { font-size: 1.12rem; }
+      .hero-grid,
+      .hero-layout,
+      .act-path,
+      .act-bridge,
+      .study-overview,
+      .lesson-grid,
+      .study-check,
+      .section-head,
+      .grid-3,
+      .grid-2,
+      .ladder-board,
+      .case-flow,
+      .source-image,
+      .visual-lab,
+      .brain-duo,
+      .systems,
+      .brain-methods,
+      .method-list,
+      .definition-strip,
+      .problem-compare,
+      .progress-org,
+      .score-curve,
+      .structure-map,
+      .mindshift,
+      .compare,
+      .flow-map,
+      .formula-zone,
+      .problem-builder,
+      .checklist,
+      .quote-wall,
+      .quiz-lab,
+      .prompt-lab {
+        grid-template-columns: 1fr;
+      }
+      .section-head h2 { font-size: 2.05rem; }
+      .plus { min-height: 50px; }
+      .arrow-block { min-height: 48px; }
+      .flow-step { min-height: auto; }
+      .formula strong { font-size: 3rem; }
+      .circuit-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .topbar { padding: 8px 12px; }
+      .brand { font-size: 0.9rem; }
+      .topbar a { font-size: 0.84rem; }
+      .hero-inner,
+      .wrap { width: min(100% - 24px, 1180px); }
+      h1 { font-size: 2.25rem; }
+      section { padding: 58px 0; }
+      .card,
+      .system-card,
+      .flow-step,
+      .slider-row,
+      blockquote { padding: 16px; }
+      .case-box { min-height: 180px; }
+      .case-box p { font-size: 1.08rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <nav class="topbar" aria-label="課程導覽">
+    <div class="brand">吳兆田系統思考</div>
+    <a href="#three-act">三幕路線</a>
+    <a href="#self-study">自學路徑</a>
+    <a href="#ai">AI 分身</a>
+    <a href="#ladder">推論階梯</a>
+    <a href="#systems">快腦慢腦</a>
+    <a href="#brain-circuit">開發電網</a>
+    <a href="#flow">改流程</a>
+    <a href="#formula">P=H×D-I</a>
+    <a href="#habit-domain">習慣領域</a>
+    <a href="#problem">問題描述</a>
+    <a href="#progress-org">進步型組織</a>
+    <a href="#structure">結構</a>
+    <a href="#quiz">自我檢測</a>
+    <a href="#actions">行動清單</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-layout">
+        <div>
+          <span class="label">2026-06-16 課程筆記</span>
+          <h1>突破慣性，從系統思考開始。</h1>
+          <p>把老師停下來解釋的概念，重畫成可理解的管理工具：看懂慣性反應，把團隊問題翻成可衡量、可訓練、可交給 AI 拆解的題目。</p>
+        </div>
+        <div class="hero-map" aria-label="本頁閱讀地圖">
+          <h2>這堂課的理解路線</h2>
+          <div class="map-row"><b>1</b><span>我為什麼會先入為主？推論階梯與快慢腦。</span></div>
+          <div class="map-row"><b>2</b><span>我怎麼訓練思考？電網、習慣領域、後設認知。</span></div>
+          <div class="map-row"><b>3</b><span>我怎麼帶團隊？流程補位、P/H/D/I、進步型組織。</span></div>
+        </div>
+      </div>
+      <div class="hero-grid" aria-label="課程三條主線">
+        <div class="hero-tile"><b>看懂自己的腦</b><span>推論階梯、System 1 / System 2、後設認知。</span></div>
+        <div class="hero-tile"><b>看懂團隊系統</b><span>各司其職不是團隊，互相補位才是流程設計。</span></div>
+        <div class="hero-tile"><b>訓練 AI 分身</b><span>讓 AI 不只做行政，而是挑戰論點、協助做妙策。</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="three-act">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--fact)">三幕式學習入口</span>
+            <h2>先看懂路線，再看細節。</h2>
+          </div>
+          <p>先用三幕建立學習節奏，再進入模型、案例與逐字稿整理。</p>
+        </div>
+
+        <div class="act-path" aria-label="三幕式學習路線">
+          <article class="act-card">
+            <span class="act-kicker">ACT 1</span>
+            <h3>看懂自己的腦</h3>
+            <p>人會腦補、先入為主，也會把經驗當答案。第一步，是讓慢腦檢查快腦。</p>
+            <ul>
+              <li>推論階梯：事實和解讀分開</li>
+              <li>System 1 / 2：快反應，慢檢查</li>
+              <li>後設認知：知道自己正在怎麼想</li>
+            </ul>
+          </article>
+
+          <article class="act-card">
+            <span class="act-kicker">ACT 2</span>
+            <h3>把問題放回流程</h3>
+            <p>管理要讓人會犯錯、事情仍不崩。P=H×D-I 用來拆成果、習慣、動機與阻力。</p>
+            <ul>
+              <li>找戰犯 → 改流程</li>
+              <li>先定義 P，再回推 H</li>
+              <li>把煩惱改寫成可衡量問題</li>
+            </ul>
+          </article>
+
+          <article class="act-card">
+            <span class="act-kicker">ACT 3</span>
+            <h3>改結構，造新局</h3>
+            <p>努力無效時，先看工具、規則、獎勵、分工與心智模型。造局者也在系統裡。</p>
+            <ul>
+              <li>工具不正確，就是結構問題</li>
+              <li>學習是 H，進步才是 P</li>
+              <li>AI 分身要追問假設與結構</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="act-bridge" aria-label="自學主線">
+          <div class="bridge-chip">有想法</div>
+          <div class="bridge-arrow">→</div>
+          <div class="bridge-chip">會思考</div>
+          <div class="bridge-arrow">→</div>
+          <div class="bridge-chip">能帶團隊改系統</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="self-study">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--flow)">重新自學一次</span>
+            <h2>先走完六關，再回頭看細節。</h2>
+          </div>
+          <p>這門課在改思考順序。先建立骨架，再看模型。</p>
+        </div>
+
+        <div class="study-overview">
+          <div class="study-map" role="tablist" aria-label="自學六關">
+            <button class="study-step" type="button" data-lesson="mind" aria-selected="true">
+              <b>1</b>
+              <div><h3>先承認：我會腦補</h3><p>事實、詮釋、假設、行動要拆開。</p></div>
+            </button>
+            <button class="study-step" type="button" data-lesson="ai" aria-selected="false">
+              <b>2</b>
+              <div><h3>再升級：AI 不是工讀生</h3><p>讓 AI 挑戰論點，而不只是做文件。</p></div>
+            </button>
+            <button class="study-step" type="button" data-lesson="team" aria-selected="false">
+              <b>3</b>
+              <div><h3>看團隊：不要找戰犯</h3><p>漏接通常是流程沒有補位。</p></div>
+            </button>
+            <button class="study-step" type="button" data-lesson="habit" aria-selected="false">
+              <b>4</b>
+              <div><h3>抓核心：P 回推 H</h3><p>績效不是靠喊，是靠習慣設計。</p></div>
+            </button>
+            <button class="study-step" type="button" data-lesson="problem" aria-selected="false">
+              <b>5</b>
+              <div><h3>落地：把煩惱翻成問題</h3><p>AI 能解問題，不能解模糊煩惱。</p></div>
+            </button>
+            <button class="study-step" type="button" data-lesson="structure" aria-selected="false">
+              <b>6</b>
+              <div><h3>最後：改結構才會改行為</h3><p>工具、流程、獎勵和心智模型要一起換。</p></div>
+            </button>
+          </div>
+
+          <div class="lesson-board" aria-live="polite">
+            <span class="tag" id="lessonTag">第一關</span>
+            <h3 id="lessonTitle">你不是對事實反應，而是對解讀反應。</h3>
+            <p id="lessonLead">推論階梯要你先停下來，把攝影機拍得到的事實，和你腦中補上的劇本分開。</p>
+            <div class="lesson-grid">
+              <div class="lesson-note"><b>老師例子</b><span id="lessonExample">主管已讀不回。事實只是未回；腦補可能是他不重視我。</span></div>
+              <div class="lesson-note"><b>管理翻譯</b><span id="lessonManager">不要把「人員不穩定」直接拿來分析，先改寫成離職率、留任天數、缺勤次數。</span></div>
+              <div class="lesson-note"><b>自問一句</b><span id="lessonQuestion">我現在看到的是事實，還是我解讀後的故事？</span></div>
+              <div class="lesson-note"><b>AI 分身問法</b><span id="lessonPrompt">請幫我把這段抱怨拆成事實、假設、結論與可驗證問題。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="study-check" aria-label="六個自學檢查點">
+          <div class="check-tile"><b>看見腦補</b>我能分辨事實與解讀。</div>
+          <div class="check-tile"><b>啟動慢腦</b>我會先問題目到底問什麼。</div>
+          <div class="check-tile"><b>回到流程</b>我不急著找人背鍋。</div>
+          <div class="check-tile"><b>回推習慣</b>我能從 P 找到要訓練的 H。</div>
+          <div class="check-tile"><b>定義問題</b>我能寫出管理項目與衡量單位。</div>
+          <div class="check-tile"><b>改變結構</b>我知道努力無效時要檢查工具、流程與前提。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--fact)">AI 三層級</span>
+            <h2>AI 的價值，不是幫你變快而已。</h2>
+          </div>
+          <p>AI 使用分三層：工讀生、專家、管理者分身。越往上，越靠近思考、質疑、拆解與決策。</p>
+        </div>
+
+        <div class="grid-3" id="aiLevels">
+          <article class="card ai-level" data-active="false">
+            <div>
+              <span class="tag">Level 1</span>
+              <strong>工讀生 AI</strong>
+              <h3>處理行政與產出</h3>
+              <p>蒐集資料、整理表格、做簡報。速度變快，管理能力未必放大。</p>
+            </div>
+            <div class="pill-row"><span class="pill">快</span><span class="pill">省力</span><span class="pill">可替代</span></div>
+          </article>
+          <article class="card ai-level" data-active="false">
+            <div>
+              <span class="tag slow">Level 2</span>
+              <strong>專家 AI</strong>
+              <h3>提供框架與知識</h3>
+              <p>提供方法、模型、案例與多種解法；前提是問對問題。</p>
+            </div>
+            <div class="pill-row"><span class="pill">框架</span><span class="pill">拆解</span><span class="pill">驗算</span></div>
+          </article>
+          <article class="card ai-level" data-active="true">
+            <div>
+              <span class="tag flow">Level 3</span>
+              <strong>管理者分身</strong>
+              <h3>挑戰你的決策品質</h3>
+              <p>追問假設、辨識盲點、回推 H、設計流程，把經驗升級成系統。</p>
+            </div>
+            <div class="pill-row"><span class="pill">後設認知</span><span class="pill">系統思考</span><span class="pill">妙策</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ladder">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--story)">推論階梯</span>
+            <h2>人不是直接對事實反應，而是對自己的解讀反應。</h2>
+          </div>
+          <p>第一個暫停鍵：拆開事實、選擇、解讀、假設、結論、行動。</p>
+        </div>
+
+        <div class="ladder-board">
+          <div class="ladder-steps" aria-label="推論階梯六步驟">
+            <div class="step fact"><b>1</b><div><h3>接收事實</h3><p>真實且完整的資料現象。</p></div></div>
+            <div class="step fact"><b>2</b><div><h3>主觀選擇</h3><p>只注意到自己在意的部分。</p></div></div>
+            <div class="step story"><b>3</b><div><h3>加入詮釋</h3><p>用經驗與偏好替事件配上意思。</p></div></div>
+            <div class="step story"><b>4</b><div><h3>形成假設</h3><p>假設，就是未經證實的想法。</p></div></div>
+            <div class="step story"><b>5</b><div><h3>產生結論</h3><p>想法變成信念與感受。</p></div></div>
+            <div class="step action"><b>6</b><div><h3>採取行動</h3><p>行動又回頭強化原本信念。</p></div></div>
+          </div>
+
+          <div class="case-panel">
+            <div class="segmented" aria-label="案例切換">
+              <button class="active" type="button" data-case="read">已讀不回</button>
+              <button type="button" data-case="car">阿根廷賣車</button>
+              <button type="button" data-case="team">團隊漏接</button>
+            </div>
+            <div class="case-flow">
+              <div class="case-box fact"><h3>事實</h3><p id="caseFact">主管已讀訊息，但暫時沒有回覆。</p></div>
+              <div class="case-box story"><h3>腦補</h3><p id="caseStory">他是不是不重視我？是不是對我有意見？</p></div>
+              <div class="case-box action"><h3>行動</h3><p id="caseAction">我減少主動回報，關係變得更冷。</p></div>
+            </div>
+            <div class="card">
+              <span class="tag slow">安全起手式</span>
+              <h3>「我主觀／經驗／直覺／立即的想法是……但我可能會有錯。」</h3>
+              <p>這句話讓討論從立場回到假設檢查。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="visual-lab">
+          <div class="visual-panel">
+            <span class="tag fact">老師停下來講的重點</span>
+            <h3>不要分析結論，先往下找資料。</h3>
+            <div class="mini-ladder" aria-label="推論階梯重畫版">
+              <div class="mini-rung action"><b>行動</b><span>我不再主動回報／我直接開罵／我判定他能力差。</span></div>
+              <div class="mini-rung action"><b>結論</b><span>他不重視我、團隊沒共識、人員不穩定。</span></div>
+              <div class="mini-rung story"><b>假設</b><span>我把自己的解讀，當成原因。</span></div>
+              <div class="mini-rung story"><b>詮釋</b><span>我根據經驗、偏好、情緒替事件加意思。</span></div>
+              <div class="mini-rung fact"><b>選擇</b><span>我只注意到某些資料，忽略其他資料。</span></div>
+              <div class="mini-rung fact"><b>事實</b><span>攝影機拍得到、數據查得到、行為觀察得到。</span></div>
+            </div>
+          </div>
+          <div class="visual-panel">
+            <span class="tag story">把例子講到會用</span>
+            <div class="example-stack">
+              <div class="example-card"><b>已讀不回</b><span>事實是「已讀未回」；腦補是「他不重視我」。先問：他是否在開會？有期限嗎？我確認過嗎？</span></div>
+              <div class="example-card"><b>人員不穩定</b><span>這是結論。改寫成：離職率增加多少？新人平均留任天數下降多少？</span></div>
+              <div class="example-card"><b>阿根廷賣車</b><span>直覺講安全配備、代言、保險；系統思考追問車禍根因與駕駛心智模型。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="systems">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--slow)">後設認知</span>
+            <h2>快腦先反應，慢腦再檢查。</h2>
+          </div>
+          <p>大腦原生模式是節能。系統思考是在重要決策前，多停一秒。</p>
+        </div>
+
+        <div class="systems">
+          <article class="system-card">
+            <span class="tag story">System 1</span>
+            <h3>認知：快、直覺、省力</h3>
+            <p>靠經驗、偏好與習慣快速反應，讓人能有效生活，但也容易把第一個想法當答案。</p>
+            <ul>
+              <li>不太需要思考的事情會被自動化。</li>
+              <li>經驗不是系統思考，經驗只是 data。</li>
+              <li>偏好沒有對錯，但偏好造成的結果有好壞。</li>
+            </ul>
+          </article>
+          <div class="plus">+</div>
+          <article class="system-card">
+            <span class="tag slow">System 2</span>
+            <h3>後設認知：慢、耗能、會檢查</h3>
+            <p>能控制、管理、引導自己的思考歷程，包含分析思考、概念思考、心智模型。</p>
+            <ul>
+              <li>先研究題目問什麼，再開始回答。</li>
+              <li>用兩種算法驗算，避免只相信單一路徑。</li>
+              <li>讓系統二升級後，重新裝回新版系統一。</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="pause-line">不經思索快快丟出的答案，通常不是系統思考，而是經驗談。</div>
+
+        <div class="brain-duo">
+          <div class="brain-lane">
+            <span class="tag story">System 1 會搶答案</span>
+            <h3>老師的三個體驗</h3>
+            <span class="chip">兔子 / 鴨子</span>
+            <span class="chip">少女 / 老太太</span>
+            <span class="chip">夜影 / 若舉</span>
+            <p>同一個圖或聲音，不同人會先看到不同東西。大腦會依偏好與既有電網先判斷。</p>
+          </div>
+          <div class="brain-lane slow">
+            <span class="tag slow">System 2 要把答案拉回來</span>
+            <h3>管理上的翻譯</h3>
+            <span class="chip">先同理</span>
+            <span class="chip">再同不同意</span>
+            <span class="chip">回到資料</span>
+            <p>同理是能精準說出對方怎麼看、彼此差在哪。做到這一步，才談共同 P。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="brain-circuit">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--slow)">九種開發電網的方法</span>
+            <h2>讓大腦有更多路徑，不只靠原本的慣性反應。</h2>
+          </div>
+          <p>這張講義補上「訓練腦迴路」的日常入口：大量輸入、深度反思、創作、情感、身體狀態與休息，都會影響思考品質。</p>
+        </div>
+
+        <div class="brain-methods">
+          <div class="circuit-visual" aria-label="九種方法的腦迴路視覺化">
+            <div class="circuit-title">腦迴路不是天生固定，是被日常訓練出來的。</div>
+            <div class="circuit-grid">
+              <div class="node primary">輸入</div>
+              <div class="node">大量閱讀</div>
+              <div class="node">深度反思</div>
+              <div class="node primary">重組</div>
+              <div class="node">畫畫</div>
+              <div class="node">情感連結</div>
+              <div class="node primary">續航</div>
+              <div class="node">減糖喝水</div>
+              <div class="node">舒壓睡眠</div>
+            </div>
+            <div class="circuit-caption">大腦像電網，管理者要設計能穩定供電、持續重組的生活系統。</div>
+          </div>
+          <div class="method-list" aria-label="九種開發電網的方法">
+            <div class="method"><b>1</b><h3>大量閱讀</h3><p>Extensive reading：替大腦累積更寬的素材庫。</p></div>
+            <div class="method"><b>2</b><h3>深度反思</h3><p>Deep reflection：在工作與生活中回看自己的判斷。</p></div>
+            <div class="method"><b>3</b><h3>畫畫</h3><p>Drawing：用圖像整理關係，跳出文字直線思考。</p></div>
+            <div class="method"><b>4</b><h3>愛的感受</h3><p>Feelings of Love：情感連結會改變注意力與理解方式。</p></div>
+            <div class="method"><b>5</b><h3>減糖</h3><p>Reducing Sugar：穩定身體狀態，降低思考雜訊。</p></div>
+            <div class="method"><b>6</b><h3>懷孕荷爾蒙</h3><p>Pregnancy / Hormones：身體荷爾蒙會影響腦部狀態。</p></div>
+            <div class="method"><b>7</b><h3>多喝水</h3><p>Drinking More Water：維持基本生理條件，讓腦有電。</p></div>
+            <div class="method"><b>8</b><h3>舒壓</h3><p>Stress Relief：壓力太高時，System 2 很難好好工作。</p></div>
+            <div class="method"><b>9</b><h3>充足睡眠</h3><p>Sufficient Sleep：讓記憶、整合與修復真正發生。</p></div>
+          </div>
+        </div>
+
+        <div class="pause-line">系統思考不只靠意志力，也要設計支持思考的生活系統。</div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--flow)">流程設計</span>
+            <h2>出事第一反應，不是找戰犯，是改流程。</h2>
+          </div>
+          <p>各司其職只是分工，互相補位才是團隊。越高風險的任務，越需要 overlap 與 double check。</p>
+        </div>
+
+        <div class="compare">
+          <article class="card bad">
+            <span class="tag action">找戰犯</span>
+            <h3>把問題推回個人</h3>
+            <p>「誰漏接？誰沒注意？下次不要再犯。」短期有情緒出口，長期讓人防衛、卸責、隱藏問題。</p>
+          </article>
+          <article class="card good">
+            <span class="tag flow">改流程</span>
+            <h3>把問題放回系統</h3>
+            <p>「在哪個節點漏接？誰能補位？哪裡要 double check？」領導者扛責任，讓事情不再重演。</p>
+          </article>
+        </div>
+
+        <div class="flow-map" aria-label="得來速流程範例">
+          <div class="flow-step"><b>1 點餐</b><span>輸入需求，減少錯單。</span></div>
+          <div class="flow-step"><b>2 結帳</b><span>確認付款與品項。</span></div>
+          <div class="flow-step"><b>3 製作</b><span>廚房依節奏完成。</span></div>
+          <div class="flow-step"><b>4 匯集</b><span>把品項合併與核對。</span></div>
+          <div class="flow-step"><b>5 交付</b><span>總時間決定顧客感受。</span></div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px">
+          <article class="card">
+            <span class="tag flow">得來速</span>
+            <h3>顧客滿意不是單站完成</h3>
+            <p>點餐、結帳、製作、匯集、交付每一站都可能做對，但顧客感受看的是總時間。這就是為什麼流程要看整段，而不是只問誰沒做好。</p>
+          </article>
+          <article class="card">
+            <span class="tag fact">棒球補位</span>
+            <h3>球不是照部門線滾</h3>
+            <p>一壘二壘中間的滾地球，不是畫線說這是誰的。團隊戰力在於關鍵球來時，相關位置的人都知道自己要動。</p>
+          </article>
+          <article class="card">
+            <span class="tag slow">請假代理</span>
+            <h3>主管代理，代表系統沒練人</h3>
+            <p>如果下屬請假都由老闆代理，代表平常沒有訓練左右手。真正的流程設計，是讓下一層也能補位。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="formula">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--action)">突破慣性公式</span>
+            <h2>AI 是提升和訓練 H，不是直接產生 P。</h2>
+          </div>
+          <p>管理順序從 P 開始，再回推 H，觀察 D 與 I。P/H 是可觀察資料，D/I 多半只能推估。</p>
+        </div>
+
+        <div class="formula-zone">
+          <div class="formula">
+            <div>
+              <strong>P = H × D - I</strong>
+              <span>P 績效成果｜H 行為習慣｜D 動機｜I 抑制因素</span>
+            </div>
+          </div>
+          <div class="slider-panel">
+            <div class="slider-row">
+              <label for="h">H 行為知能 <span id="hVal">7</span></label>
+              <input id="h" type="range" min="0" max="10" value="7" />
+            </div>
+            <div class="slider-row">
+              <label for="d">D 企圖心 <span id="dVal">6</span></label>
+              <input id="d" type="range" min="0" max="10" value="6" />
+            </div>
+            <div class="slider-row">
+              <label for="i">I 負面念頭 <span id="iVal">3</span></label>
+              <input id="i" type="range" min="0" max="10" value="3" />
+            </div>
+            <div class="score" id="score">估算 P：39。先盤 P，再看 H，最後推估 D/I。</div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px">
+          <article class="card"><span class="tag fact">P</span><h3>每天都要重視成果</h3><p>今天、這週、這月要交出什麼？沒有共同 P，團隊只會吵方法。</p></article>
+          <article class="card"><span class="tag flow">H</span><h3>觀察可衡量行為</h3><p>他做了什麼？頻率多少？品質如何？AI 分身最能協助訓練這一層。</p></article>
+          <article class="card"><span class="tag action">I</span><h3>不可能，通常是 I</h3><p>更精準的說法是：現在的做法不可能，所以要換做法。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="habit-domain">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--slow)">習慣領域</span>
+            <h2>不要把績效問題說成個性問題。</h2>
+          </div>
+          <p>第三段把 H 講得更細：習慣是長期以來「刺激 → 反應」之間穩定的行為模式。職場真正可訓練的，是習慣領域。</p>
+        </div>
+
+        <div class="definition-strip">
+          <div class="definition"><strong>個性不是管理項目</strong><span>成年後個性很難改。說「他個性不好」通常無法管理，也無法訓練。</span></div>
+          <div class="definition"><strong>習慣才是 H</strong><span>當某情境發生時，他總是如何反應？這個反應是否有助於 P？</span></div>
+          <div class="definition"><strong>能力不是學歷</strong><span>學歷代表某段時間會考試；實戰能力來自電網持續訓練與用進廢退。</span></div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px">
+          <article class="card">
+            <span class="tag slow">大腦三原則</span>
+            <h3>電網越密，能力越強</h3>
+            <p>大腦像肌肉。停止訓練，能力會鬆掉；持續用腦，電網才會變密。AI 是陪練，不是外包。</p>
+          </article>
+          <article class="card">
+            <span class="tag story">先入為主</span>
+            <h3>腦內競爭，偏好會搶答案</h3>
+            <p>人會先看到自己想看的，也容易射箭畫靶。系統思考要訓練自己回到事實、行為與數據，而不是只相信第一個結論。</p>
+          </article>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px">
+          <article class="card">
+            <span class="tag fact">早餐習慣</span>
+            <h3>習慣就是 always / usually</h3>
+            <p>老師用早餐問大家：總是中式、總是西式、還是從不吃？換到職場就是：客戶客訴時，你總是先解釋、先道歉，還是先找資料？</p>
+          </article>
+          <article class="card">
+            <span class="tag flow">攀岩肌肉</span>
+            <h3>不同 P 會長出不同 H</h3>
+            <p>攀岩要練抓握肌群，游泳要練背部抓水。業務、主管、幕僚也一樣：想要不同績效，就要訓練不同習慣。</p>
+          </article>
+          <article class="card">
+            <span class="tag action">大腦外包</span>
+            <h3>AI 不能代替你上場</h3>
+            <p>如果一年不訓練就上場比賽，身體會垮。大腦也一樣：AI 可以陪練、給對手、給框架，但不能讓你完全不思考。</p>
+          </article>
+        </div>
+
+        <div class="pause-line">管理語言要從「他個性不好」改成「他在什麼情境下，總是做出什麼不利於 P 的反應？」</div>
+      </div>
+    </section>
+
+    <section id="problem">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--fact)">問題描述</span>
+            <h2>AI 是解問題，不是解煩惱。</h2>
+          </div>
+          <p>「人力不足、能力不足」多半只是結論。先翻成可衡量、可分析、可行動的問題。</p>
+        </div>
+
+        <div class="problem-compare" style="margin-bottom: 14px">
+          <article class="card">
+            <span class="tag action">煩惱 / 假設</span>
+            <ul class="bad-list">
+              <li>人力不足</li>
+              <li>能力不足</li>
+              <li>團隊凝聚力不好</li>
+              <li>大家沒有共識</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag flow">可解的問題</span>
+            <ul class="good-list">
+              <li>本季增員目標 20 人，目前實際報到 8 人，達成率 40%。</li>
+              <li>新人前三個月平均責任額目標 30 萬，目前平均 16 萬。</li>
+              <li>近一年新人 6 個月留存率低於 50%，且留任新人責任額未成長。</li>
+              <li>抽問 30 位成員，只有 12 位能說出共同目標與標準行為。</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px">
+          <span class="tag slow">煩惱翻譯器</span>
+          <h3>把模糊煩惱，翻成可拆解問題。</h3>
+          <div class="segmented" aria-label="煩惱翻譯範例">
+            <button class="active" type="button" data-reframe="people">人力不足</button>
+            <button type="button" data-reframe="ability">能力不足</button>
+            <button type="button" data-reframe="cohesion">凝聚力不好</button>
+          </div>
+          <div class="output" id="reframeOutput" style="margin-top: 12px">不要停在「人力不足」。改問：本季增員目標幾人？實際報到幾人？達成率多少？哪些招募行為沒有做到？</div>
+        </div>
+
+        <div class="problem-builder">
+          <div class="field">
+            <label for="item">管理項目</label>
+            <textarea id="item">客訴件數</textarea>
+          </div>
+          <div class="field">
+            <label for="measure">衡量單位</label>
+            <textarea id="measure">每月件數</textarea>
+          </div>
+          <div class="field">
+            <label for="gap">目標與現況落差</label>
+            <textarea id="gap">目標每月低於 5 件，目前連續三個月超過 12 件。</textarea>
+          </div>
+        </div>
+        <div class="output" id="problemOutput">我的管理痛點是：客訴件數，以每月件數衡量；目標與現況落差為目標每月低於 5 件，目前連續三個月超過 12 件。</div>
+
+        <div class="grid-3" style="margin-top: 14px">
+          <article class="card"><span class="tag fact">1</span><h3>先問 P 是什麼</h3><p>如果給你更多人、更多錢、更多時間，最後到底哪個成果要改善？</p></article>
+          <article class="card"><span class="tag story">2</span><h3>把評論退回事實</h3><p>「不穩定、不夠、太少」都要往下問：你看到什麼數據或行為？</p></article>
+          <article class="card"><span class="tag flow">3</span><h3>寫出當總是</h3><p>不良慣性要寫成：當某情境發生時，團隊總是做出什麼反應。</p></article>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px">
+          <article class="card">
+            <span class="tag story">蟑螂比喻</span>
+            <h3>看到一隻，不代表只有一隻</h3>
+            <p>看到問題就打掉，只是處理事件。還要問：模式在哪？從哪裡來？為什麼反覆出現？</p>
+          </article>
+          <article class="card">
+            <span class="tag action">人力不足</span>
+            <h3>這通常是煩惱，不是題目</h3>
+            <p>人力不足多半是解法假設。先問真正未達標的是增員人數、責任額、客訴件數，還是留存率。</p>
+          </article>
+          <article class="card">
+            <span class="tag flow">新品出不了貨</span>
+            <h3>上面寫嚴重，下面寫慣性</h3>
+            <p>嚴重程度可以是拖延兩年、產能下降 20%；不良慣性要寫成：當新品投產時，總是原料不足或維修等太久。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="progress-org">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--flow)">進步型組織</span>
+            <h2>學習是 H，進步才是 P。</h2>
+          </div>
+          <p>學習本身不是成果。沒有明確 P，學習容易變成場面話。</p>
+        </div>
+
+        <div class="progress-org">
+          <article class="progress-card">
+            <b>1</b>
+            <h3>個人工作進步</h3>
+            <p>看工作成果、行為品質、解題能力是否改善。</p>
+          </article>
+          <article class="progress-card">
+            <b>2</b>
+            <h3>客戶關係進步</h3>
+            <p>看信任、互動品質、續約轉介紹或抱怨下降。</p>
+          </article>
+          <article class="progress-card">
+            <b>3</b>
+            <h3>同事關係進步</h3>
+            <p>看能否補位、同理、溝通差異、達成共同 P。</p>
+          </article>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px">
+          <article class="card">
+            <span class="tag action">學習型組織的陷阱</span>
+            <h3>只證明有學，沒有證明有效</h3>
+            <p>讀書會、課程滿意度、上課時數都只是 H。真正要看的是 P 是否改善。</p>
+          </article>
+          <article class="card">
+            <span class="tag flow">進步型組織的檢查</span>
+            <h3>每天都可以進步，但要說得出進步在哪裡</h3>
+            <p>用管理項目與衡量單位驗證：今天比昨天多了什麼能力、關係或成果？</p>
+          </article>
+        </div>
+
+        <div class="pause-line">我不是看你有沒有學，我是看 P 有沒有改善。</div>
+      </div>
+    </section>
+
+    <section id="structure">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--slow)">結構改變行為</span>
+            <h2>工具不正確，就是結構問題。</h2>
+          </div>
+          <p>點點卡活動提醒：工具、規則、分配與協調不變，再努力也會低分。</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="score-curve" aria-label="點點卡四回合學習曲線">
+            <div class="round"><div class="bar" style="height:18px"></div><b>1 分</b><span>第一回合：大家還在用力記、各組各做各的。</span></div>
+            <div class="round"><div class="bar" style="height:10px"></div><b>0 分</b><span>第二回合：結構沒變，努力沒有轉成成果。</span></div>
+            <div class="round"><div class="bar" style="height:86px"></div><b>6 分</b><span>第三回合：先檢查工具正確，分數開始跳升。</span></div>
+            <div class="round"><div class="bar" style="height:170px"></div><b>20 分</b><span>第四回合：工具正確，加上交流與協調，接近更高標竿。</span></div>
+          </div>
+
+          <div class="visual-panel">
+            <span class="tag slow">活動的管理翻譯</span>
+            <div class="example-stack">
+              <div class="example-card"><b>觀察員</b><span>只能看題目、不能記錄，前線資訊容易失真。</span></div>
+              <div class="example-card"><b>執行者</b><span>工具錯，再努力也做不出成果。</span></div>
+              <div class="example-card"><b>管理者</b><span>管理者要觀察效率、紀錄問題、優化協作。</span></div>
+              <div class="example-card"><b>組間交流</b><span>只顧本組分數，總分不會最大。</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="structure-map" style="margin-top: 14px">
+          <article class="structure-card">
+            <b>1 主動鼓勵</b>
+            <h3>制度鼓勵什麼，人就做什麼</h3>
+            <p>公司政策、獎金、升遷與評分標準，會主動推動某種行為。</p>
+            <ul><li>只獎勵接單，就可能忽略品質。</li><li>只看個人分數，就不會自然合作。</li></ul>
+          </article>
+          <article class="structure-card">
+            <b>2 被動造成</b>
+            <h3>設計不周，也會塑造行為</h3>
+            <p>流程、工具、標準、訓練不到位，會讓錯誤行為自然發生。</p>
+            <ul><li>沒有 double check，就會漏接。</li><li>工具不正確，努力會白費。</li></ul>
+          </article>
+          <article class="structure-card">
+            <b>3 迴避漠視</b>
+            <h3>不處理，也是一種結構</h3>
+            <p>明知道問題存在，卻期待世界自己變好，會讓不良慣性固定下來。</p>
+            <ul><li>知道新人會走，卻只繼續找人。</li><li>知道部門衝突，卻只喊團結。</li></ul>
+          </article>
+        </div>
+
+        <div class="mindshift" style="margin-top: 14px">
+          <div class="mind-card">
+            <span class="tag action">舊心智模型</span>
+            <h3>只要記得好、多練習，就能達標。</h3>
+            <p>這是第一、二回合的典型假設。大家努力、來回跑、用力記，但沒有先問工具是否正確。</p>
+          </div>
+          <div class="arrow-block">→</div>
+          <div class="mind-card">
+            <span class="tag flow">新心智模型</span>
+            <h3>一定要工具正確，才能達標。</h3>
+            <p>後設認知是先問「什麼叫正確？」再決定練什麼、協調什麼。</p>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 14px">
+          <article class="card">
+            <span class="tag fact">造局者</span>
+            <h3>主管要把自己放進系統</h3>
+            <p>有職權的人會設計規則、資源、流程與獎勵。造局者也在局裡。</p>
+          </article>
+          <article class="card">
+            <span class="tag story">部門心智模型</span>
+            <h3>各司其職不等於合作</h3>
+            <p>業務、研發、生產都努力；沒有共同 P，仍然無法合作。</p>
+          </article>
+          <article class="card">
+            <span class="tag slow">AI 教練</span>
+            <h3>不要直接給答案</h3>
+            <p>好的 AI 分身要追問：你的問題定義是什麼？結構假設是什麼？哪個心智模型需要被顛覆？</p>
+          </article>
+        </div>
+
+        <div class="pause-line">能夠顛覆結構的，才是解方；只要求大家更努力，通常只是燃燒卡路里。</div>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--action)">自我檢測</span>
+            <h2>真的懂了，還是只是看過？</h2>
+          </div>
+          <p>用五題檢查：概念是否已變成判斷順序。</p>
+        </div>
+
+        <div class="quiz-lab">
+          <div class="quiz-status">
+            <span class="tag">目前分數</span>
+            <strong id="quizScore">0 / 5</strong>
+            <p id="quizNote">先完成五題。目標是把第一反應改成系統思考。</p>
+          </div>
+          <div class="quiz-list" id="quizList" aria-label="系統思考自我檢測題"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="actions">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="label" style="color: var(--flow)">行動清單</span>
+            <h2>把 AI 從工讀生訓練成管理者分身。</h2>
+          </div>
+          <p>新增逐字稿時，回到這些章節補案例、金句與練習題。</p>
+        </div>
+
+        <ol class="checklist">
+          <li><div><b>先定義 P</b><br>把預期成果寫成管理項目、衡量單位、目標落差。</div></li>
+          <li><div><b>請 AI 追問假設</b><br>讓它分辨事實、腦補、結論與行動。</div></li>
+          <li><div><b>回推 H</b><br>列出要達成 P 的可觀察行為與頻率。</div></li>
+          <li><div><b>估計 D/I</b><br>從行為模式推測動機與阻力，而不是自以為懂人。</div></li>
+          <li><div><b>畫出流程</b><br>找出關鍵節點、漏接點、補位點與 double check。</div></li>
+          <li><div><b>做兩種驗算</b><br>重要決策至少要有兩種算法或兩條路徑交叉檢查。</div></li>
+          <li><div><b>改寫習慣語言</b><br>少說個性與能力，多寫情境、刺激、反應與頻率。</div></li>
+          <li><div><b>把學習改成進步</b><br>每次訓練都要對應個人工作、客戶關係或同事關係的 P。</div></li>
+          <li><div><b>檢查工具是否正確</b><br>努力無效時，先看工具、流程、資料與標準是不是錯的。</div></li>
+          <li><div><b>顛覆舊心智模型</b><br>把「一定要才能」鬆動成「只要就可以」，找出真正前提。</div></li>
+        </ol>
+
+        <div class="prompt-lab" aria-label="AI 管理者分身 prompt 產生器">
+          <div class="prompt-panel">
+            <span class="tag slow">AI 分身練習器</span>
+            <h3>讓 AI 先追問，不急著給答案。</h3>
+            <p style="color: var(--muted); font-weight: 700;">輸入管理痛點，右側會生成系統思考 prompt。</p>
+            <textarea id="painInput">團隊新人留不住，大家都說現在年輕人抗壓性不夠。</textarea>
+          </div>
+          <div class="prompt-output">
+            <span class="tag flow">可直接拿去問 AI</span>
+            <pre id="promptOutput"></pre>
+          </div>
+        </div>
+
+        <div class="quote-wall" style="margin-top: 14px">
+          <blockquote>經驗不是系統思考，經驗只是你的第一反應。</blockquote>
+          <blockquote>找戰犯，是情緒出口；改流程，才是管理動作。</blockquote>
+          <blockquote>做決策容易，做妙策難，AI 是來協助我們做妙策的。</blockquote>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    突破慣性，從系統思考開始｜吳兆田課程知識庫 v2｜自學互動教材
+  </footer>
+
+  <script>
+    const lessons = {
+      mind: {
+        tag: "第一關",
+        title: "你不是對事實反應，而是對解讀反應。",
+        lead: "推論階梯要你先停下來，把攝影機拍得到的事實，和你腦中補上的劇本分開。",
+        example: "主管已讀不回。事實只是未回；腦補可能是他不重視我。",
+        manager: "不要把「人員不穩定」直接拿來分析，先改寫成離職率、留任天數、缺勤次數。",
+        question: "我現在看到的是事實，還是我解讀後的故事？",
+        prompt: "請幫我把這段抱怨拆成事實、假設、結論與可驗證問題。"
+      },
+      ai: {
+        tag: "第二關",
+        title: "AI 不是工讀生，而是你的慢腦陪練。",
+        lead: "如果只叫 AI 做簡報、整理資料，它只是加速工具；如果請它挑戰假設，它才開始像管理者分身。",
+        example: "老師說 AI 不是大學生實習生，而像一群教授與科學家，能訓練和挑戰你的論點。",
+        manager: "把 AI 放在決策前段：請它追問你漏了哪些資料、還有哪些解法、哪個假設沒有驗證。",
+        question: "我現在是叫 AI 做事，還是叫 AI 幫我思考？",
+        prompt: "請扮演管理者分身，挑戰我這個決策的三個隱含假設，並提出兩種驗算方式。"
+      },
+      team: {
+        tag: "第三關",
+        title: "出事先看流程，不要先找戰犯。",
+        lead: "系統思考要設計一套人會犯錯、事情仍然不崩的流程。",
+        example: "麥當勞得來速不是單站做完就好，顧客感受看的是點餐到交付的總時間。",
+        manager: "各司其職容易變成本位主義；高風險流程要有 overlap、double check 和補位。",
+        question: "這件事如果下次還會發生，流程哪裡要改？",
+        prompt: "請把這個失誤改寫成流程問題，找出交接點、補位點與 double check 設計。"
+      },
+      habit: {
+        tag: "第四關",
+        title: "P 不是靠喊，P 要回推 H。",
+        lead: "P=H×D-I 的重點是管理順序：先定義成果，再找可觀察、可訓練的行為習慣。",
+        example: "攀岩要練抓握肌群，游泳要練背部抓水。不同 P 會長出不同 H。",
+        manager: "不要說他個性不好，改問：當客戶拒絕時，他總是如何反應？這個反應是否有助於成交？",
+        question: "我要的 P 是什麼？支撐它的 H 是什麼？",
+        prompt: "請根據這個績效目標，列出五個可觀察、可衡量、可訓練的 H。"
+      },
+      problem: {
+        tag: "第五關",
+        title: "AI 能解問題，不能解煩惱。",
+        lead: "人力不足、能力不足、凝聚力不好，多半只是煩惱、假設或結論。",
+        example: "「人力不足」要翻成：本季增員目標 20 人，實際報到 8 人，達成率 40%。",
+        manager: "真正的問題要有管理項目、衡量單位、目標現況落差、嚴重程度與不良慣性。",
+        question: "我寫下的是煩惱，還是可衡量的問題？",
+        prompt: "請把這句煩惱改寫成可分析問題，包含管理項目、衡量單位、目標、現況與不良慣性。"
+      },
+      structure: {
+        tag: "第六關",
+        title: "結構不變，行為很難真正改變。",
+        lead: "點點卡活動提醒：工具、規則、分配與協調方式會決定成果上限。",
+        example: "第一回合 1 分、第二回合 0 分；先檢查工具正確後，分數才開始跳升。",
+        manager: "努力沒用時，不要只罵人。先檢查工具、流程、獎勵、權責、共同 P 與造局者的決策。",
+        question: "這個問題是人的努力不夠，還是結構讓努力無法變成成果？",
+        prompt: "請扮演系統思考教練，幫我找出這個問題背後的工具、流程、獎勵、心智模型與造局者責任。"
+      }
+    };
+
+    const lessonButtons = document.querySelectorAll("[data-lesson]");
+    const lessonTag = document.getElementById("lessonTag");
+    const lessonTitle = document.getElementById("lessonTitle");
+    const lessonLead = document.getElementById("lessonLead");
+    const lessonExample = document.getElementById("lessonExample");
+    const lessonManager = document.getElementById("lessonManager");
+    const lessonQuestion = document.getElementById("lessonQuestion");
+    const lessonPrompt = document.getElementById("lessonPrompt");
+
+    lessonButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        lessonButtons.forEach((item) => item.setAttribute("aria-selected", "false"));
+        button.setAttribute("aria-selected", "true");
+        const lesson = lessons[button.dataset.lesson];
+        lessonTag.textContent = lesson.tag;
+        lessonTitle.textContent = lesson.title;
+        lessonLead.textContent = lesson.lead;
+        lessonExample.textContent = lesson.example;
+        lessonManager.textContent = lesson.manager;
+        lessonQuestion.textContent = lesson.question;
+        lessonPrompt.textContent = lesson.prompt;
+      });
+    });
+
+    const cases = {
+      read: {
+        fact: "主管已讀訊息，但暫時沒有回覆。",
+        story: "他是不是不重視我？是不是對我有意見？",
+        action: "我減少主動回報，關係變得更冷。"
+      },
+      car: {
+        fact: "某市場車禍死亡率高，直覺答案都在談車子更安全。",
+        story: "只要強調安全配備、代言、保險，就能賣車。",
+        action: "如果沒有挖根因，行銷只會停在表層訴求。"
+      },
+      team: {
+        fact: "任務在交接點漏接，客戶感受受影響。",
+        story: "一定是某個人沒有負責、沒有注意、能力不好。",
+        action: "若只找人開罵，流程沒有 overlap，下一次還會漏。"
+      }
+    };
+
+    const caseButtons = document.querySelectorAll("[data-case]");
+    const caseFact = document.getElementById("caseFact");
+    const caseStory = document.getElementById("caseStory");
+    const caseAction = document.getElementById("caseAction");
+
+    caseButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        caseButtons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        const selected = cases[button.dataset.case];
+        caseFact.textContent = selected.fact;
+        caseStory.textContent = selected.story;
+        caseAction.textContent = selected.action;
+      });
+    });
+
+    const reframes = {
+      people: "不要停在「人力不足」。改問：本季增員目標幾人？實際報到幾人？達成率多少？哪些招募行為沒有做到？",
+      ability: "不要停在「能力不足」。改問：哪個 P 未達標？缺的是哪個可觀察 H？例如新人前三個月責任額、每週拜訪數、成交轉換率。",
+      cohesion: "不要停在「凝聚力不好」。改問：新人留存多久？績效是否持續進步？抽問團隊是否說得出共同目標與標準行為？"
+    };
+
+    const reframeButtons = document.querySelectorAll("[data-reframe]");
+    const reframeOutput = document.getElementById("reframeOutput");
+
+    reframeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        reframeButtons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        reframeOutput.textContent = reframes[button.dataset.reframe];
+      });
+    });
+
+    const sliders = ["h", "d", "i"].map((id) => document.getElementById(id));
+    const score = document.getElementById("score");
+
+    function updateScore() {
+      const h = Number(document.getElementById("h").value);
+      const d = Number(document.getElementById("d").value);
+      const i = Number(document.getElementById("i").value);
+      document.getElementById("hVal").textContent = h;
+      document.getElementById("dVal").textContent = d;
+      document.getElementById("iVal").textContent = i;
+      const p = h * d - i;
+      const note = p >= 55 ? "H×D 足夠強，接下來維持節奏並降低 I。" : p >= 25 ? "已有基礎，優先訓練 H 並辨識 I。" : "先不要喊加油，回頭重定 P 與 H。";
+      score.textContent = `估算 P：${p}。${note}`;
+    }
+
+    sliders.forEach((slider) => slider.addEventListener("input", updateScore));
+    updateScore();
+
+    const fields = ["item", "measure", "gap"].map((id) => document.getElementById(id));
+    const problemOutput = document.getElementById("problemOutput");
+
+    function updateProblem() {
+      const item = document.getElementById("item").value.trim() || "尚未填寫管理項目";
+      const measure = document.getElementById("measure").value.trim() || "尚未填寫衡量單位";
+      const gap = document.getElementById("gap").value.trim() || "尚未填寫目標與現況落差";
+      problemOutput.textContent = `我的管理痛點是：${item}，以${measure}衡量；目標與現況落差為${gap}`;
+    }
+
+    fields.forEach((field) => field.addEventListener("input", updateProblem));
+    updateProblem();
+
+    const quizItems = [
+      {
+        q: "同事已讀不回時，最符合系統思考的第一步是？",
+        o: ["判定他不重視我，之後少回報", "先分清楚事實、解讀與假設", "直接找主管處理態度問題"],
+        a: 1
+      },
+      {
+        q: "P=H×D-I 的管理順序，最重要的是什麼？",
+        o: ["先喊企圖心，再看成果", "先定義 P，再回推可觀察的 H", "先問大家願不願意改變"],
+        a: 1
+      },
+      {
+        q: "「人力不足」通常還不是好問題，原因是？",
+        o: ["它太常見，所以不用分析", "它可能只是煩惱或解法假設，還沒有管理項目與衡量單位", "它一定是主管個性問題"],
+        a: 1
+      },
+      {
+        q: "發生漏接時，系統思考會優先問什麼？",
+        o: ["誰最應該負責", "流程哪個交接點沒有 overlap 或 double check", "誰最近最不積極"],
+        a: 1
+      },
+      {
+        q: "點點卡活動要帶出的管理重點是？",
+        o: ["大家要更努力記憶", "工具、規則、分配與協調會決定成果上限", "只要有競賽就會進步"],
+        a: 1
+      }
+    ];
+
+    const quizList = document.getElementById("quizList");
+    const quizScore = document.getElementById("quizScore");
+    const quizNote = document.getElementById("quizNote");
+    const quizAnswers = new Array(quizItems.length).fill(null);
+
+    function updateQuizScore() {
+      const answered = quizAnswers.filter((item) => item !== null).length;
+      const correct = quizAnswers.filter(Boolean).length;
+      quizScore.textContent = `${correct} / ${quizItems.length}`;
+      quizNote.textContent = answered < quizItems.length
+        ? `已完成 ${answered} 題。答題時觀察自己的第一反應，就是在練後設認知。`
+        : correct === quizItems.length
+          ? "很好，這代表你已經能把老師的概念轉成判斷順序。"
+          : "有答錯更好，回頭看錯題，通常就是你的慣性入口。";
+    }
+
+    function renderQuiz() {
+      quizList.innerHTML = "";
+      quizItems.forEach((item, questionIndex) => {
+        const card = document.createElement("article");
+        card.className = "quiz-card";
+
+        const title = document.createElement("h3");
+        title.textContent = `Q${questionIndex + 1}. ${item.q}`;
+        card.appendChild(title);
+
+        const options = document.createElement("div");
+        options.className = "quiz-options";
+
+        item.o.forEach((option, optionIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = option;
+          button.addEventListener("click", () => {
+            quizAnswers[questionIndex] = optionIndex === item.a;
+            options.querySelectorAll("button").forEach((candidate, candidateIndex) => {
+              candidate.classList.toggle("correct", candidateIndex === item.a);
+              candidate.classList.toggle("wrong", candidateIndex === optionIndex && optionIndex !== item.a);
+            });
+            updateQuizScore();
+          });
+          options.appendChild(button);
+        });
+
+        card.appendChild(options);
+        quizList.appendChild(card);
+      });
+      updateQuizScore();
+    }
+
+    renderQuiz();
+
+    const painInput = document.getElementById("painInput");
+    const promptOutput = document.getElementById("promptOutput");
+
+    function updatePrompt() {
+      const pain = painInput.value.trim() || "請在這裡輸入一段管理痛點。";
+      promptOutput.textContent = `請你扮演「系統思考教練」與「管理者分身」，不要急著給我建議。先針對以下痛點追問與拆解：
+
+痛點：
+${pain}
+
+請依照這個順序回答：
+1. 把我的描述拆成事實、解讀、假設、結論與行動。
+2. 找出真正的 P 是什麼，並補上可能的管理項目與衡量單位。
+3. 回推要達成 P 需要訓練哪些可觀察的 H。
+4. 判斷哪些內容可能只是 I，也就是無助於成功的負面念頭或舊經驗。
+5. 找出流程中的漏接點、補位點與 double check 設計。
+6. 檢查是否有工具、規則、獎勵或心智模型造成這個問題。
+7. 最後提出兩種以上可驗算的改善方案。`;
+    }
+
+    painInput.addEventListener("input", updatePrompt);
+    updatePrompt();
+
+    const progress = document.getElementById("progress");
+    const navLinks = Array.from(document.querySelectorAll(".topbar a"));
+    const sections = navLinks.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+
+    function updateProgress() {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? window.scrollY / max : 0;
+      progress.style.width = `${Math.max(0, Math.min(1, ratio)) * 100}%`;
+
+      let current = "";
+      sections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= 130) current = `#${section.id}`;
+      });
+      navLinks.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === current));
+    }
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+  </script>
+</body>
+</html>
